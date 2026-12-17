@@ -131,13 +131,14 @@
         }
       }
       const files = new Map();
+      /* the MB count shows once 1 MB or more is on its way (the small config files first would read 0.0 / 0.0 MB) */
       const progress_callback = (d) => {
         if (!d) return;
-        if (d.status === 'progress_total' && d.total) progress(TR`ดาวน์โหลดโมเดล ${m.name} ${MB(d.loaded)} / ${MB(d.total)} MB`, Math.min(1, d.loaded / d.total));
+        if (d.status === 'progress_total' && d.total >= 1048576) progress(TR`ดาวน์โหลดโมเดล ${m.name} ${MB(d.loaded)} / ${MB(d.total)} MB`, Math.min(1, d.loaded / d.total));
         else if (d.status === 'progress' && d.total) {
           files.set(d.file, [d.loaded, d.total]);
           let a = 0, t = 0; for (const [l, n] of files.values()) { a += l; t += n; }
-          progress(TR`ดาวน์โหลดโมเดล ${m.name} ${MB(a)} / ${MB(t)} MB`, t ? Math.min(1, a / t) : undefined);
+          if (t >= 1048576) progress(TR`ดาวน์โหลดโมเดล ${m.name} ${MB(a)} / ${MB(t)} MB`, Math.min(1, a / t));
         } else if (d.status === 'ready') progress(TR`เตรียมโมเดล ${m.name}…`);
       };
       const make = (device, dtype) => T.pipeline(m.task, m.web, { device, dtype, progress_callback }).then((pipe) => new AIPipeline(m, pipe, { device, dtype }));

@@ -16,7 +16,7 @@ sort it into labels of your own, or ask an LLM — in the browser with Transform
 It opens on a blank start screen: a new program, your own data, a sample project or an exercise, or carry on with the work saved in the browser.
 The whole app is one static page, served as-is by GitHub Pages or Vercel. This repository also holds the test suites and two classroom worksheets.*
 
-**เปิดใช้งาน:** <https://chayuton.github.io/thaipyblocks/> (GitHub Pages) · <https://thaipyblocks.vercel.app/> (Vercel) · **ดาวน์โหลด:** [Releases → v1.2.1](https://github.com/chayuton/thaipyblocks/releases/tag/v1.2.1)
+**เปิดใช้งาน:** <https://chayuton.github.io/thaipyblocks/> (GitHub Pages) · <https://thaipyblocks.vercel.app/> (Vercel) · **ดาวน์โหลด:** [Releases → รุ่นล่าสุด](https://github.com/chayuton/thaipyblocks/releases/latest)
 · **ใบงาน:** [K-Means](https://chayuton.github.io/thaipyblocks/worksheets/worksheet1_kmeans.pdf) · [Neural Network](https://chayuton.github.io/thaipyblocks/worksheets/worksheet2_neural_network.pdf)
 
 ---
@@ -79,7 +79,7 @@ The whole app is one static page, served as-is by GitHub Pages or Vercel. This r
 
 ### แบบที่ 2: repo ใหม่จากไฟล์ zip (อัปโหลดผ่านหน้าเว็บ)
 
-1. ดาวน์โหลด `thaipyblocks-v1.2.1.zip` จาก [Releases](https://github.com/chayuton/thaipyblocks/releases/tag/v1.2.1) แล้วแตกไฟล์ จะได้โฟลเดอร์ `thaipyblocks`
+1. ดาวน์โหลดไฟล์ `thaipyblocks-v….zip` ของรุ่นล่าสุดจาก [Releases](https://github.com/chayuton/thaipyblocks/releases/latest) แล้วแตกไฟล์ จะได้โฟลเดอร์ `thaipyblocks`
 2. ที่ github.com กด **New** (หรือ **+ → New repository**) ตั้งชื่อ เช่น `thaipyblocks` เลือก **Public** แล้วกด **Create repository**
 3. หน้าเว็บของ GitHub อัปโหลดได้ครั้งละไม่เกิน 100 ไฟล์ ชุดนี้มีประมาณ 109 ไฟล์ จึงอัปโหลด 2 รอบ
    (ลิงก์ **uploading an existing file** หรือ **Add file → Upload files**) ใช้ Chrome, Edge หรือ Firefox
@@ -247,7 +247,7 @@ python3 build.py      # เขียน index.html ใหม่ (และ dist/
   บนหน้าเว็บนี้แอปจะแจ้งไว้ ส่วนมุมมอง "ทีละขั้น" และ "ผังงาน" ใช้ได้ตามปกติ
 - คำนวณในเบราว์เซอร์ จึงเหมาะกับข้อมูลหลักพันถึงหลักหมื่นแถว (GridSearchCV กับข้อมูลภาพใช้เวลาหลายวินาที) · ฝึก deep learning เองไม่ได้
   (ใช้ MLPClassifier / MLPRegressor แทน) แต่ใช้โมเดลที่ฝึกมาแล้วได้ในหมวด AI สำเร็จรูป
-- **AI สำเร็จรูป** ต้องต่ออินเทอร์เน็ตในการรันครั้งแรกของแต่ละโมเดล · LLM ขนาดเล็กตอบผิด แต่งเรื่อง หรือพูดวนซ้ำได้ ควรให้นักเรียนตรวจคำตอบเสมอ ·
+- **AI สำเร็จรูป** ต้องต่ออินเทอร์เน็ตในการรันครั้งแรกของแต่ละโมเดล · LLM ขนาดเล็กตอบผิดหรือแต่งเรื่องได้ ควรให้นักเรียนตรวจคำตอบเสมอ ·
   บน CPU LLM ตอบช้า (โครงงานตัวอย่าง LLM ใช้เวลาประมาณ 1.5–3 นาที) ·
   ในเบราว์เซอร์ใช้น้ำหนักโมเดลแบบ 8 บิต (MobileNetV2 ใช้ 32 บิต · LLM บน WebGPU ใช้ 4 บิต) คะแนน score และคำตอบของ LLM จึงอาจต่างจาก Python ที่ใช้น้ำหนักเต็มเล็กน้อย ·
   รูปจากลิงก์ของเว็บอื่นเปิดได้เฉพาะเว็บที่อนุญาต (CORS) ถ้าเปิดไม่ได้ให้ดาวน์โหลดรูปแล้วอัปโหลดแทน ·
