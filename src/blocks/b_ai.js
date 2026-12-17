@@ -287,10 +287,11 @@
   const ASK_PY = TR`def ask_llm(llm, prompt, system="", max_new_tokens=128):
     """ส่งคำถาม (prompt) ให้ LLM แล้วได้คำตอบเป็นข้อความ
     system = คำสั่งกำกับวิธีตอบ · max_new_tokens = ความยาวคำตอบสูงสุด (นับเป็นโทเคน)
-    do_sample=False: เลือกคำที่น่าจะเป็นที่สุดทุกครั้ง ถามซ้ำจึงได้คำตอบเดิม"""
+    do_sample=False: เลือกคำที่น่าจะเป็นที่สุดทุกครั้ง ถามซ้ำจึงได้คำตอบเดิม
+    no_repeat_ngram_size=8: ห้ามใช้โทเคนเรียงกัน 8 ตัวซ้ำ คำตอบจึงไม่วนพูดประโยคเดิม"""
     messages = [{"role": "system", "content": system}] if system else []
     messages.append({"role": "user", "content": prompt})
-    out = llm(messages, max_new_tokens=max_new_tokens, do_sample=False,
+    out = llm(messages, max_new_tokens=max_new_tokens, do_sample=False, no_repeat_ngram_size=8,
               tokenizer_encode_kwargs={"enable_thinking": False})  # Qwen3: ตอบทันที ไม่แสดงขั้นตอนคิด
     return out[0]["generated_text"][-1]["content"]`;
   BK.AI_PY = { detect_objects: DETECT_PY, show_image: SHOW_PY, ask_llm: ASK_PY };
@@ -400,7 +401,7 @@
     let text = '', count = 0;
     const show = () => progress(TR`${p.model.name} กำลังตอบ (${count}/${n}): ` + text.replace(/\s+/g, ' ').slice(-48), n ? count / n : undefined);
     const streamer = new T.TextStreamer(p.pipe.tokenizer, { skip_prompt: true, skip_special_tokens: true, callback_function: (t) => { text += t; show(); }, token_callback_function: () => { count++; } });
-    const out = await p.pipe(messages, { max_new_tokens: n, do_sample: false, tokenizer_encode_kwargs: { enable_thinking: false }, streamer });
+    const out = await p.pipe(messages, { max_new_tokens: n, do_sample: false, no_repeat_ngram_size: 8, tokenizer_encode_kwargs: { enable_thinking: false }, streamer });
     const chat = out && out[0] && out[0].generated_text, last = Array.isArray(chat) ? chat[chat.length - 1] : null;
     return last && typeof last.content === 'string' ? last.content : String(chat || '');
   }

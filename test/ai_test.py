@@ -104,7 +104,7 @@ class Pipeline:
             labels = kw["candidate_labels"]; raw = [len(l) + 1 for l in labels]; t = sum(raw)
             return [{"score": s, "label": l} for s, l in sorted(zip([r / t for r in raw], labels), key=lambda x: -x[0])]
         if self.task == "text-generation":
-            assert kw.get("do_sample") is False and kw.get("tokenizer_encode_kwargs") == {"enable_thinking": False}, kw
+            assert kw.get("do_sample") is False and kw.get("no_repeat_ngram_size") == 8 and kw.get("tokenizer_encode_kwargs") == {"enable_thinking": False}, kw
             sys_ = [m["content"] for m in inputs if m["role"] == "system"]; user = inputs[-1]["content"]
             name = self.model.split("/")[-1].removesuffix("-ONNX")
             text = f"({name}) {user} | system={sys_[0] if sys_ else ''} | max_new_tokens={kw['max_new_tokens']}"
@@ -233,7 +233,7 @@ def main():
             if name == 'all_llms':
                 calls = page.evaluate('globalThis.__aiCalls')
                 gen = [c for c in calls if c['kind'] == 'call']
-                check('the LLM is asked with do_sample=false, enable_thinking=false and a streamer', gen and all('do_sample=false' in c['args'] and 'tokenizer_encode_kwargs={"enable_thinking":false}' in c['args'] and c['args'].endswith('streamer') for c in gen), json.dumps(gen)[:600])
+                check('the LLM is asked with do_sample=false, no_repeat_ngram_size=8, enable_thinking=false and a streamer', gen and all('do_sample=false' in c['args'] and 'no_repeat_ngram_size=8' in c['args'] and 'tokenizer_encode_kwargs={"enable_thinking":false}' in c['args'] and c['args'].endswith('streamer') for c in gen), json.dumps(gen)[:600])
                 check('two LLMs can stay in memory (to compare them): loading Qwen3 keeps SmolLM2', not any(c['kind'] == 'dispose' for c in calls), json.dumps(calls)[:600])
                 res = run_app(page, BUILD, r'''S.set('a', B('pb_ai_pipeline', { MODEL: 'Qwen/Qwen2.5-0.5B-Instruct' })), S.set('b', B('pb_ai_pipeline', { MODEL: 'HuggingFaceTB/SmolLM2-135M-Instruct' })),
                   S.print(B('pb_ai_ask', { M: V('b'), SYS: '', N: 8 }, { PROMPT: S.text('hi') })), S.print(B('pb_ai_ask', { M: V('a'), SYS: '', N: 8 }, { PROMPT: S.text('hi') }))''')
