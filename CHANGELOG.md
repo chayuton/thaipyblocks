@@ -39,7 +39,11 @@ ThaiPyBlocks **แอปเวอร์ชัน 3.11**: หมวดบล็�
   (ตัวช่วยเลือกโมเดล 3 บรรทัดของ GradientBoostingRegressor แบบ grid บน mpg และตัวช่วยทำความสะอาด 1 ตารางของ mpg ต่างจาก Python แบบเดียวกันในทั้งสองรุ่น)
   (เครื่องที่ใช้ตรวจรุ่นนี้มี pandas 3.0.5 และ scikit-learn 1.9.1 จึงต่างจากตารางผลใน README ที่ตรวจกับ pandas 3.0.2 และ scikit-learn 1.8.0 แบบเดียวกันทั้งสองรุ่น)
 - `test/ai_test.py` 76/76: ตัวอย่าง AI 4 โครงงานและโปรแกรมที่ใช้ทุกบล็อก AI พิมพ์ผลตรงกับ CPython ทุกบรรทัด (กับแพ็กเกจ `transformers` ตัวแทน)
-- ทดลองบน Vercel ด้วยโมเดลจริงจาก Hugging Face ใน Chrome: __REAL__
+- ทดลองบน Vercel ด้วยโมเดลจริงจาก Hugging Face ใน Chrome (CPU · WebAssembly ไม่มีการ์ดจอ): MobileNetV2 ทาย tiger.jpg ว่า "tiger, Panthera tigris" 0.676
+  และ corgi.jpg ว่า Pembroke Welsh Corgi (น้ำหนัก 8 บิตของโมเดลนี้ทายผิดเป็น envelope / spotlight จึงใช้ 32 บิต) · ViT-Base ทาย tiger.jpg ถูก 0.637 ·
+  YOLOS-tiny และ DETR-ResNet-50 พบคน 4 คนและลูกฟุตบอล 1 ลูกใน football-match.jpg · CLIP ให้ "two cats" 0.939 กับ cats.jpg ·
+  Qwen2.5-0.5B และ Qwen3-0.6B ตอบภาษาไทยได้ (โครงงานตัวอย่าง LLM รันเสร็จใน 97 และ 157 วินาทีบน CPU) แต่คำตอบของโมเดลเล็กยังวนซ้ำและแต่งเรื่องได้ ·
+  แถบสถานะแสดง MB ที่ดาวน์โหลด
 
 ## 1.2.1 · 25 พ.ย. 2026 · แก้ข้อผิดพลาด 2 จุดในหมวด Python
 
