@@ -805,7 +805,7 @@
   const bar = (dfName, title) => R.b('pb_plot_xy', { KIND: 'barplot', DF: V(dfName), X: 'label', Y: 'score', HUE: '', TITLE: title });
   const ask = (prompt, n) => R.b('pb_ai_ask', { M: V('llm'), SYS: TR('ตอบเป็นภาษาไทย สั้นและเข้าใจง่าย'), N: n || 128 }, { PROMPT: prompt });
   PB.AI_SAMPLES = [
-    { id: 'ai_classify', autorun: true, title: TR('AI จำแนกภาพ'), sub: TR('MobileNetV2 · รูปภาพ · โหลดโมเดล 4 MB'), build: () => R.program([
+    { id: 'ai_classify', autorun: true, title: TR('AI จำแนกภาพ'), sub: TR('MobileNetV2 · รูปภาพ · โหลดโมเดล 14 MB'), build: () => R.program([
       pipe('classifier', 'google/mobilenet_v2_1.0_224'), img('tiger.jpg'), R.b('pb_ai_show', { IMG: V('image'), TITLE: '' }),
       R.set('results', R.b('pb_ai_classify', { M: V('classifier'), IMG: V('image'), K: 5 })), R.print(R.get('results')),
       bar('results', TR('MobileNetV2 คิดว่ารูปนี้คืออะไร')),
@@ -822,7 +822,7 @@
       R.set('scores', R.b('pb_ai_zeroshot', { M: V('clip'), IMG: V('image'), LABELS: 'two cats, one cat, a dog, a tiger, a car' })), R.print(R.get('scores')),
       bar('scores', TR('CLIP เทียบรูปกับหมวดที่ตั้งเอง')),
     ]) },
-    { id: 'ai_llm', autorun: false, mb: 516, title: TR('ถาม LLM เป็นภาษาไทย + เล่าเรื่องจากรูป'), sub: TR('Qwen2.5-0.5B + MobileNetV2 · LLM · โหลดโมเดลประมาณ 520 MB'), build: () => R.program([
+    { id: 'ai_llm', autorun: false, mb: 526, title: TR('ถาม LLM เป็นภาษาไทย + เล่าเรื่องจากรูป'), sub: TR('Qwen2.5-0.5B + MobileNetV2 · LLM · โหลดโมเดลประมาณ 530 MB'), build: () => R.program([
       pipe('llm', 'Qwen/Qwen2.5-0.5B-Instruct'),
       R.set('answer', ask(R.text(TR('Machine Learning คืออะไร อธิบายให้นักเรียนมัธยมเข้าใจ')), 160)), R.print(R.get('answer')),
       pipe('classifier', 'google/mobilenet_v2_1.0_224'), img('corgi.jpg'), R.b('pb_ai_show', { IMG: V('image'), TITLE: '' }),

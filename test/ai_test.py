@@ -228,6 +228,8 @@ def main():
                 calls = page.evaluate('globalThis.__aiCalls')
                 check('a link in a variable works as the picture of a model (as in Python)', any(c['kind'] == 'call' and c['task'] == 'image-classification' and c['input'] == 'CANVAS 500x375' for c in calls), json.dumps(calls)[:600])
                 check('zero-shot uses Python\'s default sentence "This is a photo of {}."', any('hypothesis_template="This is a photo of {}."' in (c.get('more') or '') for c in calls), json.dumps([c for c in calls if c['task'].startswith('zero')]))
+                loads = [(c['model'], c['device'], c['dtype']) for c in calls if c['kind'] == 'load']
+                check('the other image models load with WebAssembly and 8-bit weights', loads and all(d == 'wasm' and t == ('fp32' if 'mobilenet' in m else 'q8') for m, d, t in loads), str(loads))
             if name == 'all_llms':
                 calls = page.evaluate('globalThis.__aiCalls')
                 gen = [c for c in calls if c['kind'] == 'call']
@@ -247,7 +249,7 @@ def main():
         r1 = run_app(page, BUILD, body); c1 = page.evaluate('globalThis.__aiCalls')
         r2 = run_app(page, BUILD, body); c2 = page.evaluate('globalThis.__aiCalls')
         check('the first run loads the model and says so (in the browser: the ONNX copy, on the CPU)', len([c for c in c1 if c['kind'] == 'load']) == 1 and any('onnx-community/mobilenet_v2_1.0_224' in n and 'WebAssembly' in n for n in r1['notes']), str(r1['notes']))
-        check('the model is loaded with WebAssembly and 8-bit weights', any(c['kind'] == 'load' and c['device'] == 'wasm' and c['dtype'] == 'q8' for c in c1), json.dumps(c1)[:400])
+        check('MobileNetV2 is loaded with WebAssembly and 32-bit weights (its 8-bit copy answers wrongly)', any(c['kind'] == 'load' and c['device'] == 'wasm' and c['dtype'] == 'fp32' for c in c1), json.dumps(c1)[:400])
         check('running again uses the loaded model: no new load, no note, the same output', not [c for c in c2 if c['kind'] == 'load'] and not r2['notes'] and r1['prints'] == r2['prints'], f'{c2} {r2["notes"]}')
         # progress in the run badge while a model loads; the stop button ends the wait
         page.evaluate('() => { PB.ai.pipes.clear(); globalThis.__aiDelay = 1500; }')
@@ -336,7 +338,7 @@ def main():
             ws.clear(); return out; }''')
         check('the task label follows the model, the block shows the model as a Python string', all(r[m['id']][0] == '"%s"' % m['task'] and r[m['id']][1] == '"%s"' % m['id'] and r[m['id']][2] == f'pipeline("{m["task"]}", model="{m["id"]}")' for m in page.evaluate('PB.ai.MODELS')), json.dumps(r)[:900])
         check('a saved block with a stale task label gets the right one when it loads', r['loaded'] == '"text-generation"', r['loaded'])
-        check('the model menu: task · name — what it is good at (size), tasks separated', len(r['menu']) == 11 and r['menu'][0].startswith('จำแนกภาพ · MobileNetV2 — ') and '(4 MB)' in r['menu'][0] and r['menu'].count('---') == 3 and 'ประมาณ 618 MB' in r['menu'][-1], str(r['menu']))
+        check('the model menu: task · name — what it is good at (size), tasks separated', len(r['menu']) == 11 and r['menu'][0].startswith('จำแนกภาพ · MobileNetV2 — ') and '(14 MB)' in r['menu'][0] and r['menu'].count('---') == 3 and 'ประมาณ 618 MB' in r['menu'][-1], str(r['menu']))
         check('an unknown model id is refused', r['bad'] == 'Qwen/Qwen3-0.6B', r['bad'])
         # the picture picker
         page.evaluate('() => PB.ui.loadProgram(PB.R.program([PB.R.set("image", PB.R.b("pb_ai_image"))]))'); page.wait_for_timeout(300)
@@ -366,7 +368,7 @@ def main():
         page.evaluate('() => { globalThis.__aiCalls = []; }')
         page.click('.modal [data-ai-sample="ai_llm"]'); page.wait_for_timeout(500)
         r = page.evaluate(RESULT)
-        check('an AI sample with a large model waits for ▶ รัน and says how much it downloads', not page.evaluate('PB.ui.running') and not page.evaluate('globalThis.__aiCalls.length') and any('516 MB' in n for n in r['notes']), str(r))
+        check('an AI sample with a large model waits for ▶ รัน and says how much it downloads', not page.evaluate('PB.ui.running') and not page.evaluate('globalThis.__aiCalls.length') and any('526 MB' in n for n in r['notes']), str(r))
         page.evaluate('() => PB.ui.openSampleGallery()'); page.wait_for_selector('.modal .sample-grid')
         page.click('.modal [data-ai-sample="ai_detect"]'); page.wait_for_timeout(300); page.wait_for_function('!PB.ui.running', timeout=60000)
         r = page.evaluate(RESULT)

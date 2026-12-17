@@ -25,7 +25,7 @@
     'text-generation': { th: TR('LLM ตอบคำถาม'), en: 'text generation (LLM)', cls: 'TextGenerationPipeline', mod: 'text_generation' },
   };
   const MODELS = [
-    { id: 'google/mobilenet_v2_1.0_224', task: 'image-classification', web: 'onnx-community/mobilenet_v2_1.0_224', mb: 4, name: 'MobileNetV2', note: TR('เล็กและเร็ว รู้จักของ 1,000 ชนิด') },
+    { id: 'google/mobilenet_v2_1.0_224', task: 'image-classification', web: 'onnx-community/mobilenet_v2_1.0_224', mb: 14, dtype: 'fp32', name: 'MobileNetV2', note: TR('เล็กและเร็ว รู้จักของ 1,000 ชนิด') },
     { id: 'google/vit-base-patch16-224', task: 'image-classification', web: 'Xenova/vit-base-patch16-224', mb: 88, name: 'ViT-Base', note: TR('แม่นกว่า รู้จักของ 1,000 ชนิด') },
     { id: 'hustvl/yolos-tiny', task: 'object-detection', web: 'Xenova/yolos-tiny', mb: 10, name: 'YOLOS-tiny', note: TR('เล็กและเร็ว หาวัตถุ 80 ชนิด') },
     { id: 'facebook/detr-resnet-50', task: 'object-detection', web: 'Xenova/detr-resnet-50', mb: 43, name: 'DETR-ResNet-50', note: TR('แม่นกว่า หาวัตถุ 80 ชนิด'), pip: 'timm' },
@@ -34,6 +34,7 @@
     { id: 'Qwen/Qwen2.5-0.5B-Instruct', task: 'text-generation', web: 'onnx-community/Qwen2.5-0.5B-Instruct', mb: 512, gpu: 483, name: 'Qwen2.5-0.5B', note: TR('ตอบภาษาไทยได้') },
     { id: 'Qwen/Qwen3-0.6B', task: 'text-generation', web: 'onnx-community/Qwen3-0.6B-ONNX', mb: 618, gpu: 570, name: 'Qwen3-0.6B', note: TR('ภาษาไทยดีที่สุดในชุดนี้') },
   ];
+  /* dtype: the weights used on the CPU (WebAssembly). 8-bit (q8) by default; MobileNetV2 keeps 32-bit weights because its 8-bit copy answers wrongly */
   const MODEL = new Map(MODELS.map((m) => [m.id, m]));
   const modelOf = (id) => MODEL.get(id) || MODELS[0];
   const firstOf = (task) => MODELS.find((m) => m.task === task);
@@ -143,7 +144,7 @@
       if (m.task === 'text-generation' && await gpuF16()) {
         try { return await make('webgpu', 'q4f16'); } catch (e) { console.warn('WebGPU failed, using WebAssembly', e); }
       }
-      return await make('wasm', 'q8');
+      return await make('wasm', m.dtype || 'q8');
     })();
     const kept = job.catch((e) => { AI.pipes.delete(m.id); throw loadErr(m, e); });
     AI.pipes.set(m.id, kept);
@@ -322,7 +323,7 @@
       if (fresh) I.out.note(TR`โหลดโมเดล ${m.id} แล้ว · ในเบราว์เซอร์ใช้ ${m.web} (ONNX) บน ${p.device === 'webgpu' ? TR('การ์ดจอ (WebGPU)') : 'CPU (WebAssembly)'} · ${((performance.now() - t0) / 1000).toFixed(1)} วินาที · ครั้งต่อไปเปิดจากแคชของเบราว์เซอร์`, b);
       return p;
     },
-    ex: (b, X) => { const m = modelOf(X.f(b, 'MODEL')), t = TASKS[m.task]; return T(X, `โมเดล AI สำเร็จรูป ${m.name} สำหรับงาน${t.th} จาก Hugging Face (ดาวน์โหลดครั้งแรก${sizeText(m)})`, `the ready-made ${m.name} model for ${t.en} from Hugging Face (about ${m.mb} MB to download the first time)`); },
+    ex: (b, X) => { const m = modelOf(X.f(b, 'MODEL')), t = TASKS[m.task]; return T(X, `โมเดล AI สำเร็จรูป ${m.name} สำหรับงาน${t.th} จาก Hugging Face (ดาวน์โหลดครั้งแรก ${sizeText(m)})`, `the ready-made ${m.name} model for ${t.en} from Hugging Face (about ${m.mb} MB to download the first time)`); },
   });
   def('pb_ai_image', {
     cat: 'ai', out: true, th: TR('รูปภาพ'), py: 'load_image({SRC})', f: { SRC: { t: 'field', json: { type: 'field_pbimage', text: IMAGES[0].url } } },

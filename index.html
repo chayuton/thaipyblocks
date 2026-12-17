@@ -1130,7 +1130,7 @@ PB.I18N_EN = {
 "MaxAbsScaler: หารด้วยค่าสัมบูรณ์มากสุด เก็บศูนย์และเครื่องหมายไว้": "MaxAbsScaler: divides by the largest absolute value, keeping zeros and signs",
 "MinMaxScaler คำนวณ (x − ค่าต่ำสุด) ÷ (ค่าสูงสุด − ค่าต่ำสุด) ค่าต่ำสุดจึงเป็น 0 และค่าสูงสุดเป็น 1": "MinMaxScaler computes (x − min) ÷ (max − min), so the minimum becomes 0 and the maximum 1",
 "MinMaxScaler: ค่าต่ำสุดเป็น 0 ค่าสูงสุดเป็น 1 รูปร่างการกระจายเหมือนเดิม แต่ไวต่อค่าผิดปกติ": "MinMaxScaler: the minimum becomes 0 and the maximum 1; the shape of the distribution is unchanged, but it is sensitive to outliers",
-"MobileNetV2 · รูปภาพ · โหลดโมเดล 4 MB": "MobileNetV2 · pictures · 4 MB model",
+"MobileNetV2 · รูปภาพ · โหลดโมเดล 14 MB": "MobileNetV2 · pictures · 14 MB model",
 "MobileNetV2 คิดว่ารูปนี้คืออะไร": "What MobileNetV2 thinks the picture is",
 "MultinomialNB รับเฉพาะค่าที่ไม่ติดลบ": "MultinomialNB accepts only non-negative values",
 "Normalize: ปรับหลายคอลัมน์ตัวเลขให้อยู่ในสเกลเดียวกันแล้วเขียนทับในตาราง (ค่าว่างยังว่างอยู่) · ถ้าจะสร้างโมเดลต่อ ควรปรับสเกลหลังแบ่งข้อมูลฝึก/ทดสอบ หรือใช้ไปป์ไลน์": "Normalize: put several numeric columns on the same scale and overwrite them in the table (missing values stay missing) · if a model comes next, scale after the train/test split or use a pipeline",
@@ -1139,7 +1139,7 @@ PB.I18N_EN = {
 "PyThaiNLP ตัดคำด้วยพจนานุกรม (newmm) ส่วนคำหยุดคือคำที่พบบ่อยแต่ไม่ช่วยบอกความหมาย จึงมักตัดออกก่อนนับคำ": "PyThaiNLP segments words with a dictionary (newmm); stopwords are frequent but meaningless, so they are usually removed before counting",
 "Python ทำงานจากบนลงล่าง จึงต้องสร้าง `total` ก่อนจะสั่ง print": "Python runs from top to bottom, so `total` must be created before the print",
 "Python พื้นฐาน": "Python basics",
-"Qwen2.5-0.5B + MobileNetV2 · LLM · โหลดโมเดลประมาณ 520 MB": "Qwen2.5-0.5B + MobileNetV2 · LLM · about 520 MB of models",
+"Qwen2.5-0.5B + MobileNetV2 · LLM · โหลดโมเดลประมาณ 530 MB": "Qwen2.5-0.5B + MobileNetV2 · LLM · about 530 MB of models",
 "RandomForestClassifier · ตาราง": "RandomForestClassifier · table",
 "Regression — ทายตัวเลข": "Regression — predict a number",
 "Robust (มัธยฐาน/IQR)": "Robust (median/IQR)",
@@ -10397,7 +10397,7 @@ def thai_tokenize_nostop(text):
     'text-generation': { th: TR('LLM ตอบคำถาม'), en: 'text generation (LLM)', cls: 'TextGenerationPipeline', mod: 'text_generation' },
   };
   const MODELS = [
-    { id: 'google/mobilenet_v2_1.0_224', task: 'image-classification', web: 'onnx-community/mobilenet_v2_1.0_224', mb: 4, name: 'MobileNetV2', note: TR('เล็กและเร็ว รู้จักของ 1,000 ชนิด') },
+    { id: 'google/mobilenet_v2_1.0_224', task: 'image-classification', web: 'onnx-community/mobilenet_v2_1.0_224', mb: 14, dtype: 'fp32', name: 'MobileNetV2', note: TR('เล็กและเร็ว รู้จักของ 1,000 ชนิด') },
     { id: 'google/vit-base-patch16-224', task: 'image-classification', web: 'Xenova/vit-base-patch16-224', mb: 88, name: 'ViT-Base', note: TR('แม่นกว่า รู้จักของ 1,000 ชนิด') },
     { id: 'hustvl/yolos-tiny', task: 'object-detection', web: 'Xenova/yolos-tiny', mb: 10, name: 'YOLOS-tiny', note: TR('เล็กและเร็ว หาวัตถุ 80 ชนิด') },
     { id: 'facebook/detr-resnet-50', task: 'object-detection', web: 'Xenova/detr-resnet-50', mb: 43, name: 'DETR-ResNet-50', note: TR('แม่นกว่า หาวัตถุ 80 ชนิด'), pip: 'timm' },
@@ -10406,6 +10406,7 @@ def thai_tokenize_nostop(text):
     { id: 'Qwen/Qwen2.5-0.5B-Instruct', task: 'text-generation', web: 'onnx-community/Qwen2.5-0.5B-Instruct', mb: 512, gpu: 483, name: 'Qwen2.5-0.5B', note: TR('ตอบภาษาไทยได้') },
     { id: 'Qwen/Qwen3-0.6B', task: 'text-generation', web: 'onnx-community/Qwen3-0.6B-ONNX', mb: 618, gpu: 570, name: 'Qwen3-0.6B', note: TR('ภาษาไทยดีที่สุดในชุดนี้') },
   ];
+  /* dtype: the weights used on the CPU (WebAssembly). 8-bit (q8) by default; MobileNetV2 keeps 32-bit weights because its 8-bit copy answers wrongly */
   const MODEL = new Map(MODELS.map((m) => [m.id, m]));
   const modelOf = (id) => MODEL.get(id) || MODELS[0];
   const firstOf = (task) => MODELS.find((m) => m.task === task);
@@ -10515,7 +10516,7 @@ def thai_tokenize_nostop(text):
       if (m.task === 'text-generation' && await gpuF16()) {
         try { return await make('webgpu', 'q4f16'); } catch (e) { console.warn('WebGPU failed, using WebAssembly', e); }
       }
-      return await make('wasm', 'q8');
+      return await make('wasm', m.dtype || 'q8');
     })();
     const kept = job.catch((e) => { AI.pipes.delete(m.id); throw loadErr(m, e); });
     AI.pipes.set(m.id, kept);
@@ -10694,7 +10695,7 @@ def thai_tokenize_nostop(text):
       if (fresh) I.out.note(TR`โหลดโมเดล ${m.id} แล้ว · ในเบราว์เซอร์ใช้ ${m.web} (ONNX) บน ${p.device === 'webgpu' ? TR('การ์ดจอ (WebGPU)') : 'CPU (WebAssembly)'} · ${((performance.now() - t0) / 1000).toFixed(1)} วินาที · ครั้งต่อไปเปิดจากแคชของเบราว์เซอร์`, b);
       return p;
     },
-    ex: (b, X) => { const m = modelOf(X.f(b, 'MODEL')), t = TASKS[m.task]; return T(X, `โมเดล AI สำเร็จรูป ${m.name} สำหรับงาน${t.th} จาก Hugging Face (ดาวน์โหลดครั้งแรก${sizeText(m)})`, `the ready-made ${m.name} model for ${t.en} from Hugging Face (about ${m.mb} MB to download the first time)`); },
+    ex: (b, X) => { const m = modelOf(X.f(b, 'MODEL')), t = TASKS[m.task]; return T(X, `โมเดล AI สำเร็จรูป ${m.name} สำหรับงาน${t.th} จาก Hugging Face (ดาวน์โหลดครั้งแรก ${sizeText(m)})`, `the ready-made ${m.name} model for ${t.en} from Hugging Face (about ${m.mb} MB to download the first time)`); },
   });
   def('pb_ai_image', {
     cat: 'ai', out: true, th: TR('รูปภาพ'), py: 'load_image({SRC})', f: { SRC: { t: 'field', json: { type: 'field_pbimage', text: IMAGES[0].url } } },
@@ -11817,7 +11818,7 @@ def thai_tokenize_nostop(text):
   const bar = (dfName, title) => R.b('pb_plot_xy', { KIND: 'barplot', DF: V(dfName), X: 'label', Y: 'score', HUE: '', TITLE: title });
   const ask = (prompt, n) => R.b('pb_ai_ask', { M: V('llm'), SYS: TR('ตอบเป็นภาษาไทย สั้นและเข้าใจง่าย'), N: n || 128 }, { PROMPT: prompt });
   PB.AI_SAMPLES = [
-    { id: 'ai_classify', autorun: true, title: TR('AI จำแนกภาพ'), sub: TR('MobileNetV2 · รูปภาพ · โหลดโมเดล 4 MB'), build: () => R.program([
+    { id: 'ai_classify', autorun: true, title: TR('AI จำแนกภาพ'), sub: TR('MobileNetV2 · รูปภาพ · โหลดโมเดล 14 MB'), build: () => R.program([
       pipe('classifier', 'google/mobilenet_v2_1.0_224'), img('tiger.jpg'), R.b('pb_ai_show', { IMG: V('image'), TITLE: '' }),
       R.set('results', R.b('pb_ai_classify', { M: V('classifier'), IMG: V('image'), K: 5 })), R.print(R.get('results')),
       bar('results', TR('MobileNetV2 คิดว่ารูปนี้คืออะไร')),
@@ -11834,7 +11835,7 @@ def thai_tokenize_nostop(text):
       R.set('scores', R.b('pb_ai_zeroshot', { M: V('clip'), IMG: V('image'), LABELS: 'two cats, one cat, a dog, a tiger, a car' })), R.print(R.get('scores')),
       bar('scores', TR('CLIP เทียบรูปกับหมวดที่ตั้งเอง')),
     ]) },
-    { id: 'ai_llm', autorun: false, mb: 516, title: TR('ถาม LLM เป็นภาษาไทย + เล่าเรื่องจากรูป'), sub: TR('Qwen2.5-0.5B + MobileNetV2 · LLM · โหลดโมเดลประมาณ 520 MB'), build: () => R.program([
+    { id: 'ai_llm', autorun: false, mb: 526, title: TR('ถาม LLM เป็นภาษาไทย + เล่าเรื่องจากรูป'), sub: TR('Qwen2.5-0.5B + MobileNetV2 · LLM · โหลดโมเดลประมาณ 530 MB'), build: () => R.program([
       pipe('llm', 'Qwen/Qwen2.5-0.5B-Instruct'),
       R.set('answer', ask(R.text(TR('Machine Learning คืออะไร อธิบายให้นักเรียนมัธยมเข้าใจ')), 160)), R.print(R.get('answer')),
       pipe('classifier', 'google/mobilenet_v2_1.0_224'), img('corgi.jpg'), R.b('pb_ai_show', { IMG: V('image'), TITLE: '' }),
