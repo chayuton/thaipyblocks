@@ -6,8 +6,9 @@
   A.codeOpts = Object.assign({ comments: PB.i18n.lang }, U.store.get('pyblocks.codeOpts') || {});
   let codeDirty = true, codeCache = null;
   A.genCode = (comments) => PB.genPython(A.ws, { comments: comments ?? A.codeOpts.comments });
-  /* packages to install: PyThaiNLP only when the program uses Thai word segmentation */
-  A.pipPackages = (code) => 'pandas scikit-learn matplotlib seaborn' + (/\bpythainlp\b/.test(code) ? ' pythainlp' : '');
+  /* packages to install: PyThaiNLP only when the program uses Thai word segmentation; transformers, torch and pillow
+     (and timm for DETR) when it uses the ready-made AI blocks */
+  A.pipPackages = (code) => 'pandas scikit-learn matplotlib seaborn' + (/\bpythainlp\b/.test(code) ? ' pythainlp' : '') + (PB.ai && PB.ai.pipFor ? PB.ai.pipFor(code) : '');
   const header = (code) => TR`# สร้างด้วย ${PB.APP.name} (Python 3 · pandas · scikit-learn)\n# ติดตั้งแพ็กเกจ: pip install ${A.pipPackages(code)}\n\n`;
   A.refreshCode = (force) => {
     codeDirty = true;
@@ -63,6 +64,8 @@
     const fileNote = files.length ? TR`\n\nไฟล์ข้อมูลที่ต้องใช้: ${files.map((f) => '`' + f + '`').join(', ')} — วางไว้โฟลเดอร์เดียวกับโน้ตบุ๊ก (ถ้าใช้ Colab ให้อัปโหลดที่แถบ **Files** ด้านซ้ายก่อนรัน)` : '';
     const nb = [md(TR`# ${PB.APP.name}\nโน้ตบุ๊กนี้สร้างจากบล็อกใน ${PB.APP.name} ทุกเซลล์มีคำอธิบายภาษาไทยกำกับ\n\nเปิดใน Google Colab: ไปที่ **File → Upload notebook** แล้วเลือกไฟล์นี้` + fileNote)];
     if (/\bpythainlp\b/.test(res.code)) { nb.push(md(TR('## ติดตั้ง PyThaiNLP\nโปรแกรมนี้ใช้ตัดคำภาษาไทย ซึ่ง Colab/Jupyter ยังไม่มีให้ จึงติดตั้งก่อน (รันเซลล์นี้ครั้งเดียว)'))); nb.push(code('%pip install -q pythainlp')); }
+    /* version 3.11: the AI blocks use the transformers library (Colab has it; the upgrade brings the version the code was written for) */
+    if (/\bfrom transformers\b/.test(res.code)) { nb.push(md(TR('## ติดตั้ง Transformers\nโปรแกรมนี้โหลดโมเดล AI สำเร็จรูปจาก Hugging Face ด้วยไลบรารี transformers จึงติดตั้งรุ่นล่าสุดก่อน (รันเซลล์นี้ครั้งเดียว) · โมเดลถูกดาวน์โหลดตอนรันครั้งแรก · LLM ทำงานเร็วขึ้นมากเมื่อเปิด GPU ที่เมนู Runtime → Change runtime type'))); nb.push(code('%pip install -q -U transformers' + (/facebook\/detr-/.test(res.code) ? ' timm' : ''))); }
     const preText = pre.join('\n').trim();
     if (preText) { nb.push(md(TR('## นำเข้าไลบรารีและฟังก์ชันช่วย'))); nb.push(code(preText)); }
     cells.forEach((c, i) => {
@@ -95,6 +98,9 @@
     ];
     const used = new Set(A.ws.getAllBlocks(false).filter((b) => b.type === 'pb_read_file').map((b) => b.getFieldValue('FILE')));
     for (const n of used) { const f = PB.files.get(n); if (f && f.bytes) files.push({ name: n, data: f.bytes }); }
+    /* pictures uploaded for the AI blocks travel with the code too (load_image reads them next to it) */
+    const pics = new Set(A.ws.getAllBlocks(false).filter((b) => b.type === 'pb_ai_image').map((b) => b.getFieldValue('SRC')));
+    for (const n of pics) { const f = PB.ai && PB.ai.uploads.get(n); if (f && f.bytes) files.push({ name: n, data: f.bytes }); }
     const withReport = A.outputsCurrent();
     if (withReport) files.push({ name: slug + '_report.html', data: A.buildReport() });
     files.push({ name: 'README.txt', data: [TR`${PB.APP.name} — วิธีใช้ไฟล์ในชุดนี้`, '', TR`1) ${slug}.py      รันด้วย: python ${slug}.py`, TR`2) ${slug}.ipynb   เปิดใน Jupyter หรือ Google Colab (File > Upload notebook)`, TR`3) ${slug}.blocks.json   เปิดกลับเข้า ${PB.APP.name} ได้ (เมนู ⋯ > เปิดโครงงาน)`, TR('4) คำอธิบาย.md   คำอธิบายทุกขั้นตอนเป็นภาษาไทย'), withReport ? TR`5) ${slug}_report.html   รายงานผลลัพธ์และกราฟจากการรันล่าสุด (เปิดด้วยเบราว์เซอร์)` : TR('5) (กด ▶ รัน ก่อนดาวน์โหลด จะได้รายงานผลลัพธ์ .html มาด้วย)'), '', TR('ติดตั้งแพ็กเกจที่ต้องใช้:'), '  pip install ' + A.pipPackages(A.genCode('none').code), '', TR('ไฟล์ข้อมูลที่อัปโหลดไว้ (ถ้ามี) อยู่ในชุดนี้ด้วย ให้วางไว้โฟลเดอร์เดียวกับโค้ด'), ''].join('\n') });
@@ -719,7 +725,8 @@
   A.openSamples = (anchor) => U.menu(anchor, [
     { title: TR('แบบฝึกหัด: ต่อบล็อกตามโจทย์'), sub: TR`${PB.EXERCISES.length} ข้อ ตรวจคำตอบอัตโนมัติ`, run: () => A.openExercises() },
     { title: TR('ตัวช่วยทำความสะอาดข้อมูล'), sub: TR('หาค่าว่าง แถวซ้ำ ค่าผิดปกติ แล้วปรับสเกลให้'), run: () => A.openWizard({ task: 'clean' }) }, '-',
-    { label: TR('โครงงานตัวอย่าง') }, ...PB.SAMPLES.map((s) => ({ title: s.title, sub: s.sub, run: () => A.loadProgram(s.build(), { run: true }) }))]);
+    { label: TR('โครงงานตัวอย่าง') }, ...PB.SAMPLES.map((s) => ({ title: s.title, sub: s.sub, run: () => A.loadProgram(s.build(), { run: true }) })),
+    { label: TR('AI สำเร็จรูป (โหลดโมเดลจากอินเทอร์เน็ต)') }, ...(PB.AI_SAMPLES || []).map((s) => ({ title: s.title, sub: s.sub, run: () => A.loadAiSample(s) }))]);
   A.openMore = (anchor) => U.menu(anchor, [
     { title: TR('English · เปลี่ยนเป็นภาษาอังกฤษ'), sub: TR('ทั้งแอปเป็นภาษาอังกฤษ บล็อกและไฟล์ที่อัปโหลดยังอยู่ครบ'), run: () => PB.i18n.switchTo(PB.i18n.other()) },
     { title: TR('แบบฝึกหัด'), sub: TR`ต่อบล็อกตามโจทย์ ${PB.EXERCISES.length} ข้อ`, run: () => A.openExercises() },

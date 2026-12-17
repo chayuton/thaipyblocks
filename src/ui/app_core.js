@@ -267,19 +267,29 @@
     if (isPhone() && !step) A.setView('out');
     const t0 = performance.now(); let last = t0, err = null, nOut0 = 0;
     const gen = interp.run();
+    /* version 3.11: a block may yield {wait: () => Promise} (loading or running an AI model); the run awaits the job
+       and sends its result back into the block, or throws its error there. The badge shows what the job reports. */
+    let send, fail = null;
+    PB.onProgress = (text, frac) => badge(text, frac);
     try {
       for (;;) {
         if (A.stopReq) throw PB.err('KeyboardInterrupt', 'execution stopped by user', TR('หยุดการทำงานแล้ว'));
-        const r = gen.next();
+        const r = fail ? gen.throw(fail) : gen.next(send);
+        send = undefined; fail = null;
         if (r.done) break;
         const v = r.value;
         if (v && v.block) {
           if (step) { ws.highlightBlock(v.block.id); badge(TR('ขั้นถัดไป: ') + (PB.blockPython(v.block).split('\n')[0] || v.block.type).slice(0, 60)); await U.sleep(A.stepDelay); last = performance.now(); }
         }
         if (v && v.progress) badge(v.progress, v.frac);
+        if (v && typeof v.wait === 'function') {
+          try { send = await A.waitFor(v.wait()); } catch (e) { fail = e; }
+          last = performance.now(); continue;
+        }
         if (performance.now() - last > 40) { await U.frame(); last = performance.now(); }
       }
     } catch (e) { err = e; }
+    PB.onProgress = null; A.stopWait = null;
     ws.highlightBlock(null);
     A.lastError = err;
     const secs = ((performance.now() - t0) / 1000).toFixed(2);
@@ -302,7 +312,13 @@
     if (A.refreshVars) A.refreshVars();
     if (A.exRenderBar) A.exRenderBar();
   };
-  A.stop = () => { A.stopReq = true; };
+  /* the stop button also ends a wait for a model (the download goes on in the background and is used next time) */
+  A.waitFor = (job) => new Promise((resolve, reject) => {
+    const stop = () => reject(PB.err('KeyboardInterrupt', 'execution stopped by user', TR('หยุดการทำงานแล้ว')));
+    A.stopWait = stop;
+    Promise.resolve(job).then(resolve, reject).finally(() => { if (A.stopWait === stop) A.stopWait = null; });
+  });
+  A.stop = () => { A.stopReq = true; if (A.stopWait) A.stopWait(); };
   A.setErrorBadge = (on) => { U.$$('[data-err-badge]').forEach((e) => { e.hidden = !on; }); };
 
   /* ---------------- selection + inspector ---------------- */

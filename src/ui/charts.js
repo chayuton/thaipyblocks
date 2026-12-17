@@ -1,4 +1,4 @@
-/* ThaiPyBlocks: SVG chart renderer for the output panel (scatter, line, bar, histogram, box, heatmap, images).
+/* ThaiPyBlocks: SVG chart renderer for the output panel (scatter, line, bar, histogram, box, heatmap, images, photo).
    Colours come from CSS tokens so charts follow the light/dark theme. */
 (function () {
   const NS = 'http://www.w3.org/2000/svg';
@@ -95,6 +95,7 @@
     if (spec.kind === 'bar' && spec.ylabel) return spec.horizontal ? spec.xlabel : TR`${spec.ylabel} แยกตาม ${spec.xlabel}`;
     if (spec.kind === 'line' && spec.y && spec.y.label) return `${spec.y.label}${spec.x.label ? TR(' ตาม ') + spec.x.label : ''}`;
     if (spec.kind === 'box') return spec.wide ? TR`การกระจายของค่าในแต่ละคอลัมน์ · จุด = ค่าผิดปกติ (นอก 1.5×IQR)` : TR`การกระจายของ ${spec.ylabel} แยกตาม ${spec.xlabel}`;
+    if (spec.kind === 'photo') return `${spec.image.name || ''} · ${spec.image.width}×${spec.image.height} px` + (spec.boxes ? TR` · วัตถุ ${spec.boxes.length} ชิ้น` : '');
     return '';
   }
   function showTip(f, x, y, rows) {
@@ -446,6 +447,50 @@
     return grid;
   }
 
+  /* ---------- photo (version 3.11): a picture from load_image, with the boxes of the objects a model found ----------
+     Drawn on a canvas at the width of the panel (or of the PDF page); the picture's own canvas is CORS-clean, so the
+     PDF and the HTML report can copy the pixels. Each kind of object gets one colour, listed in the legend. */
+  const BOX_COLORS = ['#e4572e', '#2a78d6', '#1b9e77', '#d95f02', '#7570b3', '#d6336c', '#5c940d', '#a6761d'];
+  function photo(spec, f) {
+    const im = spec.image, W = im.width || 1, Hh = im.height || 1;
+    const avail = Math.max(160, Math.min(f.plot.clientWidth || 560, 640));
+    const k = Math.min(1, avail / W, 480 / Hh);
+    const cw = Math.max(1, Math.round(W * k)), ch = Math.max(1, Math.round(Hh * k));
+    const dpr = PB.charts.printing ? 2 : Math.min(2, window.devicePixelRatio || 1);
+    const cv = document.createElement('canvas'); cv.className = 'photo';
+    cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+    cv.style.width = cw + 'px';                     /* the height follows (CSS height: auto), also when max-width shrinks it */
+    const boxes = spec.boxes || [];
+    const labels = Array.from(new Set(boxes.map((b) => b.label)));
+    const colorOf = (l) => BOX_COLORS[labels.indexOf(l) % BOX_COLORS.length];
+    cv.setAttribute('role', 'img');
+    cv.setAttribute('aria-label', (im.name || '') + (boxes.length ? ' · ' + labels.join(', ') : ''));
+    const ctx = cv.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(im.canvas, 0, 0, cw, ch);
+    ctx.font = '600 12px "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, sans-serif';
+    ctx.textBaseline = 'top';
+    boxes.forEach((b) => {
+      const x = b.xmin * k, y = b.ymin * k, w = (b.xmax - b.xmin) * k, h = (b.ymax - b.ymin) * k, c = colorOf(b.label);
+      ctx.lineWidth = 2; ctx.strokeStyle = c; ctx.strokeRect(x, y, w, h);
+      const t = `${b.label} ${Number(b.score).toFixed(2)}`, tw = ctx.measureText(t).width + 8, ty = y >= 18 ? y - 18 : y;
+      ctx.fillStyle = c; ctx.fillRect(x - 1, ty, tw, 18);
+      ctx.fillStyle = '#ffffff'; ctx.fillText(t, x + 3, ty + 3);
+    });
+    if (boxes.length) {
+      labels.forEach((l) => { const sp = H('span'), key = H('i'); key.style.background = colorOf(l); sp.appendChild(key); sp.appendChild(document.createTextNode(`${l} × ${boxes.filter((b) => b.label === l).length}`)); f.legend.appendChild(sp); });
+      cv.addEventListener('pointermove', (ev) => {
+        const bb = cv.getBoundingClientRect(), px = (ev.clientX - bb.left) / k, py = (ev.clientY - bb.top) / k;
+        const hit = boxes.filter((b) => px >= b.xmin && px <= b.xmax && py >= b.ymin && py <= b.ymax).sort((a, c) => (a.xmax - a.xmin) * (a.ymax - a.ymin) - (c.xmax - c.xmin) * (c.ymax - c.ymin))[0];
+        if (!hit) { hideTip(f); return; }
+        showTip(f, ev.clientX - bb.left, ev.clientY - bb.top, [{ value: hit.label, label: '', color: colorOf(hit.label) }, { value: fmt(hit.score, 3), label: 'score' }, { value: `(${hit.xmin}, ${hit.ymin}) – (${hit.xmax}, ${hit.ymax})`, label: TR('กรอบ') }]);
+      });
+      cv.addEventListener('pointerleave', () => hideTip(f));
+    } else f.legend.hidden = true;
+    return cv;
+  }
+
   /* ---------- table view twin ---------- */
   function tableView(spec) {
     let cols = [], rows = [];
@@ -456,6 +501,8 @@
     else if (spec.kind === 'box') { cols = [spec.xlabel, 'n', TR('ต่ำสุด*'), 'Q1', TR('มัธยฐาน'), 'Q3', TR('สูงสุด*'), TR('ค่าผิดปกติ')]; rows = spec.groups.map((g0) => [g0.name, g0.n, g0.lo, g0.q1, g0.med, g0.q3, g0.hi, g0.out.length]); }
     else if (spec.kind === 'heatmap') { cols = [''].concat(spec.cols); rows = spec.rows.map((r, i) => [r].concat(spec.values[i])); }
     else if (spec.kind === 'images') { cols = [TR('ภาพที่'), TR('ป้าย')]; rows = spec.images.map((im, i) => [i, im.label]); }
+    else if (spec.kind === 'photo' && spec.boxes && spec.boxes.length) { cols = ['', 'label', 'score', 'xmin', 'ymin', 'xmax', 'ymax']; rows = spec.boxes.map((b, i) => [i, b.label, b.score, b.xmin, b.ymin, b.xmax, b.ymax]); }
+    else if (spec.kind === 'photo') { cols = [TR('รูป'), TR('กว้าง (พิกเซล)'), TR('สูง (พิกเซล)')]; rows = [[spec.image.name || '', spec.image.width, spec.image.height]]; }
     const wrap = H('div', 'tbl-wrap'); const t = H('table', 'df');
     const thead = H('thead'); const trh = H('tr'); cols.forEach((c) => trh.appendChild(H('th', null, c))); thead.appendChild(trh); t.appendChild(thead);
     const tb = H('tbody');
@@ -465,13 +512,13 @@
     return wrap;
   }
 
-  const DRAW = { scatter, line, bar: bars, hist, box, heatmap, images };
+  const DRAW = { scatter, line, bar: bars, hist, box, heatmap, images, photo };
   PB.charts = {
     render(spec, root) {
       const f = frame(spec, root);
       const draw = () => {
         f.legend.textContent = '';
-        const old = f.plot.querySelector('svg.plot, .img-grid'); if (old) old.remove();
+        const old = f.plot.querySelector('svg.plot, .img-grid, canvas.photo'); if (old) old.remove();
         let el;
         try { el = DRAW[spec.kind](spec, f); } catch (e) { el = H('div', 'muted', TR('วาดกราฟไม่ได้: ') + e.message); }
         f.plot.insertBefore(el, f.tip);

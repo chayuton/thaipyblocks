@@ -185,6 +185,34 @@
         blk('pb_plot_xy', { DF: V('df'), KIND: 'scatterplot' }), blk('pb_plot_dist', { DF: V('df') }), blk('pb_plot_heat', {}, { M: { block: R.b('pb_df_info', { DF: V('df'), FN: 'corr' }) } }),
         blk('pb_plot_cm'), blk('pb_plot_pred'), blk('pb_plot_importance'), blk('pb_plot_lines', { DF: V('df') }), blk('pb_plot_decompose', { P: V('parts'), DF: V('df') }), blk('pb_plot_forecast'), blk('pb_plot_list'), blk('pb_plot_images', { DF: V('df') }),
       ] },
+      /* version 3.11: ready-made AI models from Hugging Face (transformers pipeline · Transformers.js in the browser) */
+      { kind: 'category', name: TR('AI สำเร็จรูป'), categorystyle: 'c_ai', contents: [
+        { kind: 'category', name: TR('AI ภาพ'), categorystyle: 'c_ai', contents: [
+          label(TR('1. โหลดโมเดลจาก Hugging Face (ครั้งแรกต้องดาวน์โหลด · เลือกโมเดลอื่นได้ในเมนู)')),
+          setTo('classifier', 'pb_ai_pipeline', { MODEL: 'google/mobilenet_v2_1.0_224' }),
+          label(TR('2. เปิดรูป: รูปตัวอย่าง รูปของฉัน หรือลิงก์รูป')),
+          setTo('image', 'pb_ai_image'), blk('pb_ai_show', { IMG: V('image') }),
+          label(TR('3. จำแนกภาพ: ได้ตาราง label (ชื่อ) + score (ความมั่นใจ)')),
+          setTo('results', 'pb_ai_classify', { M: V('classifier'), IMG: V('image'), K: 5 }), printOf('pb_df_view', { DF: V('results'), FN: 'head', N: 5 }),
+          blk('pb_plot_xy', { DF: V('results'), KIND: 'barplot', X: 'label', Y: 'score' }),
+          label(TR('หาวัตถุในภาพ: ชนิดและกรอบของทุกวัตถุ')),
+          setTo('detector', 'pb_ai_pipeline', { MODEL: 'hustvl/yolos-tiny' }),
+          setTo('objects', 'pb_ai_detect', { M: V('detector'), IMG: V('image'), TH: 0.9 }), blk('pb_ai_show_boxes', { IMG: V('image'), OBJ: V('objects') }),
+          printOf('pb_series_stat', { DF: V('objects'), COL: 'label', FN: 'value_counts' }),
+          label(TR('จำแนกตามหมวดที่ตั้งเอง (zero-shot): ไม่ต้องฝึกโมเดลใหม่')),
+          setTo('clip', 'pb_ai_pipeline', { MODEL: 'openai/clip-vit-base-patch32' }),
+          printOf('pb_ai_zeroshot', { M: V('clip'), IMG: V('image'), LABELS: 'tiger, cat, dog' }),
+        ] },
+        { kind: 'category', name: TR('LLM ถาม-ตอบ'), categorystyle: 'c_ai', contents: [
+          label(TR('โหลด LLM (ไฟล์ 140–620 MB ดาวน์โหลดครั้งแรกครั้งเดียว)')),
+          setTo('llm', 'pb_ai_pipeline', { MODEL: 'Qwen/Qwen2.5-0.5B-Instruct' }),
+          label(TR('ถามคำถาม แล้วแสดงหรือเก็บคำตอบไว้ในตัวแปร')),
+          printOf('pb_ai_ask', { M: V('llm') }, { PROMPT: txt(TR('แนะนำวิธีเริ่มเรียน Python 3 ข้อ')) }),
+          { kind: 'block', type: 'variables_set', fields: { VAR: V('answer') }, inputs: { VALUE: { block: R.b('pb_ai_ask', { M: V('llm') }, { PROMPT: txt(TR('Machine Learning คืออะไร')) }) } } },
+          label(TR('ต่อข้อความเป็นคำถาม เช่น ถามต่อจากผลของโมเดลภาพ')),
+          printOf('pb_ai_ask', { M: V('llm') }, { PROMPT: { block: R.b('text_join', {}, {}, { extraState: { itemCount: 2 }, inputs: { ADD0: { block: R.text(TR('เล่าเรื่องน่ารู้ 3 ข้อเกี่ยวกับ ')) }, ADD1: { block: R.b('pb_cell', { DF: V('results'), COL: 'label', N: 0 }) } } }) } }),
+        ] },
+      ] },
       { kind: 'sep' },
       { kind: 'category', name: 'Python', categorystyle: 'c_pybasic', contents: [
         { kind: 'category', name: TR('แสดงผล'), categorystyle: 'c_pybasic', contents: [

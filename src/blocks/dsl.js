@@ -16,6 +16,7 @@
     metric: { colour: '#B04A2F', th: TR('วัดผล') },
     viz: { colour: '#7A5C1F', th: TR('กราฟ') },
     pybasic: { colour: '#546273', th: TR('Python พื้นฐาน') },
+    ai: { colour: '#C2410C', th: TR('AI สำเร็จรูป') },
   };
 
   /* ---------------- Python string / value literals ---------------- */
@@ -235,6 +236,7 @@
     return openEditor.call(this, e, quiet);
   };
   BK.valueSlot = valueSlot;
+  BK.buildPicker = buildPicker;
 
   Blockly.fieldRegistry.register('field_pbcol', FieldColumn);
   Blockly.fieldRegistry.register('field_pbvar', FieldPbVar);
@@ -249,7 +251,8 @@
   };
 
   /* ---------------- DSL ---------------- */
-  /* f specs: {t:'var',def} {t:'num',def,min,max,prec} {t:'dd',opts} {t:'text',def} {t:'col',of} {t:'cols',of} {t:'file'} {t:'in'} */
+  /* f specs: {t:'var',def} {t:'num',def,min,max,prec} {t:'dd',opts} {t:'text',def} {t:'col',of} {t:'cols',of} {t:'file'} {t:'in'}
+     {t:'field',json} any registered field type, e.g. the AI model menu and the picture picker of src/blocks/b_ai.js */
   function fieldJson(name, s) {
     switch (s.t) {
       case 'var': return { type: 'field_pbvar', name, variable: s.def, tables: s.def === 'df' };
@@ -262,6 +265,7 @@
       case 'in': return { type: 'input_value', name, check: s.check || null };
       case 'stmt': return { type: 'input_statement', name };
       case 'label': return { type: 'field_label_serializable', name, text: s.def || '', class: 'pb-py' };
+      case 'field': return Object.assign({}, s.json, { name });
       default: throw new Error('field type ' + s.t);
     }
   }

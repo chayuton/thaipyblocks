@@ -795,4 +795,39 @@
     { id: 'clean', title: TR('ทำความสะอาดข้อมูลสมาชิกร้านกาแฟ'), sub: TR('Cleansing + Normalize (MinMaxScaler) · ตาราง'), build: () => R.build(sampleCfg('coffee', 'clean', [])) },
     { id: 'basics', title: TR('พื้นฐาน Python กับข้อมูล'), sub: TR('ตัวแปร ฟังก์ชัน เงื่อนไข ลูป'), build: basicsProgram },
   ];
+
+  /* ---------- version 3.11: sample projects with ready-made AI models ----------
+     Kept apart from PB.SAMPLES: they download models from Hugging Face, so they need the internet and are not part
+     of the offline checks of every sample. Small image models run at once; the larger ones wait for ▶ รัน. */
+  const pic = (file) => PB.ai.IMG_BASE + file;
+  const pipe = (name, model) => R.set(name, R.b('pb_ai_pipeline', { MODEL: model }));
+  const img = (file) => R.set('image', R.b('pb_ai_image', { SRC: pic(file) }));
+  const bar = (dfName, title) => R.b('pb_plot_xy', { KIND: 'barplot', DF: V(dfName), X: 'label', Y: 'score', HUE: '', TITLE: title });
+  const ask = (prompt, n) => R.b('pb_ai_ask', { M: V('llm'), SYS: TR('ตอบเป็นภาษาไทย สั้นและเข้าใจง่าย'), N: n || 128 }, { PROMPT: prompt });
+  PB.AI_SAMPLES = [
+    { id: 'ai_classify', autorun: true, title: TR('AI จำแนกภาพ'), sub: TR('MobileNetV2 · รูปภาพ · โหลดโมเดล 4 MB'), build: () => R.program([
+      pipe('classifier', 'google/mobilenet_v2_1.0_224'), img('tiger.jpg'), R.b('pb_ai_show', { IMG: V('image'), TITLE: '' }),
+      R.set('results', R.b('pb_ai_classify', { M: V('classifier'), IMG: V('image'), K: 5 })), R.print(R.get('results')),
+      bar('results', TR('MobileNetV2 คิดว่ารูปนี้คืออะไร')),
+      R.print2(TR('คำตอบที่มั่นใจที่สุด:'), R.b('pb_cell', { DF: V('results'), COL: 'label', N: 0 })),
+    ]) },
+    { id: 'ai_detect', autorun: true, title: TR('AI หาวัตถุในภาพ'), sub: TR('YOLOS-tiny · กรอบของคนและลูกฟุตบอล · โหลดโมเดล 10 MB'), build: () => R.program([
+      pipe('detector', 'hustvl/yolos-tiny'), img('football-match.jpg'),
+      R.set('objects', R.b('pb_ai_detect', { M: V('detector'), IMG: V('image'), TH: 0.9 })), R.print(R.get('objects')),
+      R.b('pb_ai_show_boxes', { IMG: V('image'), OBJ: V('objects') }),
+      R.print2(TR('จำนวนวัตถุแต่ละชนิด:'), R.b('pb_series_stat', { DF: V('objects'), COL: 'label', FN: 'value_counts' })),
+    ]) },
+    { id: 'ai_zeroshot', autorun: false, mb: 154, title: TR('AI จัดรูปเข้าหมวดที่ตั้งเอง'), sub: TR('CLIP · zero-shot ไม่ต้องฝึกโมเดล · โหลดโมเดล 154 MB'), build: () => R.program([
+      pipe('clip', 'openai/clip-vit-base-patch32'), img('cats.jpg'), R.b('pb_ai_show', { IMG: V('image'), TITLE: '' }),
+      R.set('scores', R.b('pb_ai_zeroshot', { M: V('clip'), IMG: V('image'), LABELS: 'two cats, one cat, a dog, a tiger, a car' })), R.print(R.get('scores')),
+      bar('scores', TR('CLIP เทียบรูปกับหมวดที่ตั้งเอง')),
+    ]) },
+    { id: 'ai_llm', autorun: false, mb: 516, title: TR('ถาม LLM เป็นภาษาไทย + เล่าเรื่องจากรูป'), sub: TR('Qwen2.5-0.5B + MobileNetV2 · LLM · โหลดโมเดลประมาณ 520 MB'), build: () => R.program([
+      pipe('llm', 'Qwen/Qwen2.5-0.5B-Instruct'),
+      R.set('answer', ask(R.text(TR('Machine Learning คืออะไร อธิบายให้นักเรียนมัธยมเข้าใจ')), 160)), R.print(R.get('answer')),
+      pipe('classifier', 'google/mobilenet_v2_1.0_224'), img('corgi.jpg'), R.b('pb_ai_show', { IMG: V('image'), TITLE: '' }),
+      R.set('results', R.b('pb_ai_classify', { M: V('classifier'), IMG: V('image'), K: 3 })), R.print(R.get('results')),
+      R.print(ask(R.b('text_join', {}, {}, { extraState: { itemCount: 3 }, inputs: { ADD0: { block: R.text(TR('เล่าเรื่องน่ารู้ 3 ข้อเกี่ยวกับ ')) }, ADD1: { block: R.b('pb_cell', { DF: V('results'), COL: 'label', N: 0 }) }, ADD2: { block: R.text(TR(' (สิ่งที่ AI เห็นในรูป)')) } } }), 200)),
+    ]) },
+  ];
 })();

@@ -32,6 +32,10 @@ For `difflib`, only `SequenceMatcher(None, a, b).ratio()` was ported (no isjunk 
 | [Blockly](https://github.com/google/blockly) 13.3.0 · © Google LLC | Apache License 2.0 | พื้นที่ต่อบล็อก (โหลดจาก cdn.jsdelivr.net) |
 | [SheetJS Community Edition](https://sheetjs.com) (xlsx) 0.18.5 · © SheetJS | Apache License 2.0 | อ่านไฟล์ Excel (โหลดจาก cdnjs.cloudflare.com เมื่ออัปโหลด .xlsx) |
 | IBM Plex Sans Thai, IBM Plex Mono · © IBM Corp. · Chakra Petch · © The Chakra Petch Project Authors | SIL Open Font License 1.1 | ฟอนต์ของหน้าจอ (โหลดจาก Google Fonts) |
+| [Transformers.js](https://github.com/huggingface/transformers.js) 4.3.2 · © Hugging Face | Apache License 2.0 | รันโมเดลของบล็อก AI สำเร็จรูป (โหลดจาก cdn.jsdelivr.net เมื่อรันบล็อก AI ครั้งแรก) |
+| [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) · © Microsoft Corporation | MIT License | ตัวรันโมเดล ONNX ที่ Transformers.js โหลดจาก cdn.jsdelivr.net |
+| โมเดล AI: google/mobilenet_v2_1.0_224, google/vit-base-patch16-224, hustvl/yolos-tiny, facebook/detr-resnet-50, openai/clip-vit-base-patch32, HuggingFaceTB/SmolLM2-135M-Instruct, Qwen/Qwen2.5-0.5B-Instruct, Qwen/Qwen3-0.6B และสำเนา ONNX ของโมเดลเหล่านี้ (onnx-community, Xenova) | ตามหน้าโมเดลของแต่ละโมเดลบน Hugging Face | เบราว์เซอร์ของผู้ใช้ดาวน์โหลดจาก huggingface.co โดยตรงเมื่อรันบล็อก AI · ไม่ได้รวมไว้ในชุดนี้ |
+| รูปตัวอย่างของบล็อก AI จากชุดข้อมูล [Xenova/transformers.js-docs](https://huggingface.co/datasets/Xenova/transformers.js-docs) | ตามหน้าชุดข้อมูลบน Hugging Face | เปิดจากลิงก์ของ huggingface.co เมื่อรัน · ไม่ได้รวมไว้ในชุดนี้ |
 
 ชุดทดสอบใช้ส่วนประกอบรุ่นเดียวกันนี้ (และ jsdom ที่ npm ติดตั้งให้ Blockly) จาก npm ตาม `vendor/package.json` · `npm ci` ดาวน์โหลดมาไว้ในเครื่อง ไม่ได้รวมไว้ใน repo
 *The test suites install the same components (plus jsdom, which npm adds for Blockly) from npm with `npm ci` in `vendor/`; they are not part of this repository.*
@@ -49,7 +53,7 @@ For `difflib`, only `SequenceMatcher(None, a, b).ratio()` was ported (no isjunk 
 
 ## ข้อความสัญญาอนุญาต (License texts)
 
-### Apache License 2.0 (PyThaiNLP · Blockly · SheetJS)
+### Apache License 2.0 (PyThaiNLP · Blockly · SheetJS · Transformers.js)
 
 ```text
                                  Apache License

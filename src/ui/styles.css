@@ -226,6 +226,7 @@ table.df tr.ellipsis td, table.df tr.ellipsis th { text-align: center; color: va
 .img-grid figure { margin: 0; display: grid; justify-items: center; gap: 2px; }
 .img-grid canvas { width: 56px; height: 56px; image-rendering: pixelated; border-radius: 4px; border: 1px solid var(--line-soft); background: #fff; }
 .img-grid figcaption { font: 500 12px var(--font-mono); color: var(--ink-2); }
+.chart canvas.photo { display: block; max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line-soft); background: var(--surface-2, #fff); }
 
 /* PDF export (src/ui/pdf.js): the results are laid out offscreen on a sheet one A4 page wide, always in the
    light theme (pdf.js copies the light tokens onto the sheet), then painted page by page */
@@ -535,6 +536,8 @@ body.on-start .canvas-tools { display: none; }
 .data-samples h3 { margin: 0 0 2px; font: 600 15px var(--font-display); }
 .data-samples > .muted { margin: 0 0 10px; }
 .dlg-lead { margin: 0 0 12px; color: var(--ink-2); }
+.sample-group { margin: 18px 0 2px; font: 600 15px var(--font-display); color: var(--ink); }
+.sample-note { margin: 0 0 10px; font-size: 12.5px; }
 
 /* ---------- mobile ---------- */
 .mnav { display: none; }

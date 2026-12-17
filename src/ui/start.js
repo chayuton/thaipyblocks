@@ -82,7 +82,15 @@
   /* the sample projects as a gallery: one click builds the whole program and runs it */
   A.openSampleGallery = () => {
     const grid = h('div', { class: 'opt-grid sample-grid' }, PB.SAMPLES.map((s) => h('button', { type: 'button', class: 'opt', 'data-sample': s.id, onclick: () => { m.close(); A.loadProgram(s.build(), { run: true }); } }, h('b', {}, s.title), h('small', {}, s.sub))));
-    const m = U.modal({ title: TR('โครงงานตัวอย่าง'), body: h('div', {}, h('p', { class: 'dlg-lead' }, TR('เลือกโครงงาน แล้วแอปจะต่อบล็อกทั้งโปรแกรมและรันให้ทันที จากนั้นแก้บล็อกต่อได้ตามต้องการ')), grid) });
+    /* version 3.11: the AI samples in their own group (they download models, so they need the internet) */
+    const ai = (PB.AI_SAMPLES || []).length ? [h('h3', { class: 'sample-group' }, TR('AI สำเร็จรูป: โมเดลภาพและ LLM จาก Hugging Face')), h('p', { class: 'muted sample-note' }, TR('ต้องต่ออินเทอร์เน็ต ครั้งแรกดาวน์โหลดโมเดล (ขนาดอยู่ใต้ชื่อโครงงาน) แล้วเบราว์เซอร์เก็บไว้ในแคช')),
+      h('div', { class: 'opt-grid sample-grid' }, PB.AI_SAMPLES.map((s) => h('button', { type: 'button', class: 'opt', 'data-ai-sample': s.id, onclick: () => { m.close(); A.loadAiSample(s); } }, h('b', {}, s.title), h('small', {}, s.sub))))] : [];
+    const m = U.modal({ title: TR('โครงงานตัวอย่าง'), body: h('div', {}, h('p', { class: 'dlg-lead' }, TR('เลือกโครงงาน แล้วแอปจะต่อบล็อกทั้งโปรแกรมและรันให้ทันที จากนั้นแก้บล็อกต่อได้ตามต้องการ')), grid, ...ai) });
+  };
+  /* an AI sample: the small image models run at once; a large download waits until ▶ รัน is pressed */
+  A.loadAiSample = (s) => {
+    A.loadProgram(s.build(), { run: !!s.autorun });
+    if (!s.autorun) { A.out.clear(); A.out.note(TR`โครงงานนี้ดาวน์โหลดโมเดลจาก Hugging Face ประมาณ ${s.mb} MB ในการรันครั้งแรก (ครั้งต่อไปเปิดจากแคชของเบราว์เซอร์) · กด ▶ รัน เมื่อพร้อม`, null); }
   };
 
   /* ---------------- the screen ---------------- */

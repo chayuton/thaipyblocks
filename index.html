@@ -239,6 +239,7 @@ table.df tr.ellipsis td, table.df tr.ellipsis th { text-align: center; color: va
 .img-grid figure { margin: 0; display: grid; justify-items: center; gap: 2px; }
 .img-grid canvas { width: 56px; height: 56px; image-rendering: pixelated; border-radius: 4px; border: 1px solid var(--line-soft); background: #fff; }
 .img-grid figcaption { font: 500 12px var(--font-mono); color: var(--ink-2); }
+.chart canvas.photo { display: block; max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line-soft); background: var(--surface-2, #fff); }
 
 /* PDF export (src/ui/pdf.js): the results are laid out offscreen on a sheet one A4 page wide, always in the
    light theme (pdf.js copies the light tokens onto the sheet), then painted page by page */
@@ -548,6 +549,8 @@ body.on-start .canvas-tools { display: none; }
 .data-samples h3 { margin: 0 0 2px; font: 600 15px var(--font-display); }
 .data-samples > .muted { margin: 0 0 10px; }
 .dlg-lead { margin: 0 0 12px; color: var(--ink-2); }
+.sample-group { margin: 18px 0 2px; font: 600 15px var(--font-display); color: var(--ink); }
+.sample-note { margin: 0 0 10px; font-size: 12.5px; }
 
 /* ---------- mobile ---------- */
 .mnav { display: none; }
@@ -1006,6 +1009,7 @@ PB.I18N_EN = {
 " (ปี พ.ศ. แปลงเป็น ค.ศ. ให้)": " (Buddhist-era years are converted to CE)",
 " (ยังไม่ได้อัปโหลดในหน้านี้)": " (not uploaded on this page yet)",
 " (รอบ {0})": " (iteration {0})",
+" (สิ่งที่ AI เห็นในรูป)": " (what the AI sees in the picture)",
 " (หมายถึง '{0}' หรือเปล่า?)": " (did you mean '{0}'?)",
 " (เฉลี่ย)": " (mean)",
 " (แก้ได้ในบล็อก GridSearchCV)": " (editable in the GridSearchCV block)",
@@ -1018,6 +1022,7 @@ PB.I18N_EN = {
 " · ณ จุดนี้ของโปรแกรม": " · at this point of the program",
 " · ตัวปรับสเกลใช้กับ X ก่อนจัดกลุ่ม/ลดมิติ": " · the scaler is applied to X before clustering/dimensionality reduction",
 " · ตัวปรับสเกลใช้เฉพาะโมเดลที่ต้องปรับสเกล (KNN, SVM, MLP, LogisticRegression …) ผ่านไปป์ไลน์ จึงเรียนสเกลจากชุดฝึกเท่านั้น": " · the scaler is used only for models that need it (KNN, SVM, MLP, LogisticRegression …) inside a pipeline, so it learns from the training set only",
+" · วัตถุ {0} ชิ้น": " · {0} objects",
 " · อ่านไม่ได้ {0} ค่า เช่น {1} จะกลายเป็น NaT": " · {0} values cannot be read, such as {1}, and become NaT",
 " · แปลงไม่ได้ {0} ค่า จะกลายเป็น NaN": " · {0} values cannot be converted and become NaN",
 " กับข้อมูล{0}": " with {0} data",
@@ -1049,6 +1054,7 @@ PB.I18N_EN = {
 "# รูปแบบที่อ่านได้ (y = ปี, m = เดือน, d = วัน, n = ชื่อเดือน) ลองตามลำดับ": "# formats it reads (y = year, m = month, d = day, n = month name), tried in order",
 "# สร้างด้วย {0} (Python 3 · pandas · scikit-learn)\n# ติดตั้งแพ็กเกจ: pip install {1}\n\n": "# Made with {0} (Python 3 · pandas · scikit-learn)\n# Install the packages: pip install {1}\n\n",
 "## ติดตั้ง PyThaiNLP\nโปรแกรมนี้ใช้ตัดคำภาษาไทย ซึ่ง Colab/Jupyter ยังไม่มีให้ จึงติดตั้งก่อน (รันเซลล์นี้ครั้งเดียว)": "## Install PyThaiNLP\nThis program segments Thai text, which Colab/Jupyter do not include, so install it first (run this cell once)",
+"## ติดตั้ง Transformers\nโปรแกรมนี้โหลดโมเดล AI สำเร็จรูปจาก Hugging Face ด้วยไลบรารี transformers จึงติดตั้งรุ่นล่าสุดก่อน (รันเซลล์นี้ครั้งเดียว) · โมเดลถูกดาวน์โหลดตอนรันครั้งแรก · LLM ทำงานเร็วขึ้นมากเมื่อเปิด GPU ที่เมนู Runtime → Change runtime type": "## Install Transformers\nThis program loads ready-made AI models from Hugging Face with the transformers library, so the latest version is installed first (run this cell once) · the models are downloaded on the first run · LLMs run much faster with a GPU: Runtime → Change runtime type",
 "## นำเข้าไลบรารีและฟังก์ชันช่วย": "## Import libraries and helper functions",
 "%1 ว่างเปล่า": "%1 is empty",
 "(บล็อกนี้ยังไม่สมบูรณ์)": "(this block is incomplete)",
@@ -1059,9 +1065,12 @@ PB.I18N_EN = {
 ".str ใช้ได้กับคอลัมน์ข้อความเท่านั้น": ".str works on text columns only",
 ".str ใช้ได้กับคอลัมน์ข้อความเท่านั้น แต่คอลัมน์ {0} เป็น {1}": ".str works on text columns only, but column {0} is {1}",
 "1) {0}.py      รันด้วย: python {1}.py": "1) {0}.py      run with: python {1}.py",
+"1. โหลดโมเดลจาก Hugging Face (ครั้งแรกต้องดาวน์โหลด · เลือกโมเดลอื่นได้ในเมนู)": "1. Load a model from Hugging Face (downloaded the first time · pick another model in the menu)",
 "11 แถวแรกของ ma12 เป็นค่าว่าง เพราะยังมีข้อมูลไม่ครบ 12 เดือน": "The first 11 rows of ma12 are missing because there are not yet 12 months of data",
 "2) {0}.ipynb   เปิดใน Jupyter หรือ Google Colab (File > Upload notebook)": "2) {0}.ipynb   open in Jupyter or Google Colab (File > Upload notebook)",
+"2. เปิดรูป: รูปตัวอย่าง รูปของฉัน หรือลิงก์รูป": "2. Open a picture: a sample, your own picture or a link",
 "3) {0}.blocks.json   เปิดกลับเข้า {1} ได้ (เมนู ⋯ > เปิดโครงงาน)": "3) {0}.blocks.json   opens again in {1} (menu ⋯ > Open project)",
+"3. จำแนกภาพ: ได้ตาราง label (ชื่อ) + score (ความมั่นใจ)": "3. Classify the picture: a table of label + score (confidence)",
 "4) คำอธิบาย.md   คำอธิบายทุกขั้นตอนเป็นภาษาไทย": "4) explanation.md   an explanation of every step",
 "5) (กด ▶ รัน ก่อนดาวน์โหลด จะได้รายงานผลลัพธ์ .html มาด้วย)": "5) (press ▶ Run before downloading to also get an .html report of the results)",
 "5) {0}_report.html   รายงานผลลัพธ์และกราฟจากการรันล่าสุด (เปิดด้วยเบราว์เซอร์)": "5) {0}_report.html   results and charts of the latest run (open in a browser)",
@@ -1074,7 +1083,16 @@ PB.I18N_EN = {
 "<section class=\"card\"><h2>ผลลัพธ์ทีละขั้น</h2><div class=\"outs\">{0}</div></section>": "<section class=\"card\"><h2>Results step by step</h2><div class=\"outs\">{0}</div></section>",
 "<section class=\"card\"><h2>ภาพรวม</h2><dl class=\"facts\">{0}</dl></section>": "<section class=\"card\"><h2>Overview</h2><dl class=\"facts\">{0}</dl></section>",
 "<span style=\"color:var(--err)\">หยุดเพราะข้อผิดพลาด</span>": "<span style=\"color:var(--err)\">Stopped by an error</span>",
+"AI จัดรูปเข้าหมวดที่ตั้งเอง": "AI sorts a picture into your own labels",
+"AI จำแนกภาพ": "AI image classification",
+"AI ภาพ": "Image AI",
+"AI สำเร็จรูป": "Ready-made AI",
+"AI สำเร็จรูป (โหลดโมเดลจากอินเทอร์เน็ต)": "Ready-made AI (models are downloaded from the internet)",
+"AI สำเร็จรูป: โมเดลภาพและ LLM จาก Hugging Face": "Ready-made AI: image models and LLMs from Hugging Face",
+"AI หาวัตถุในภาพ": "AI finds the objects in a picture",
 "Accuracy ชุดทดสอบ:": "Test accuracy:",
+"CLIP · zero-shot ไม่ต้องฝึกโมเดล · โหลดโมเดล 154 MB": "CLIP · zero-shot, no training · 154 MB model",
+"CLIP เทียบรูปกับหมวดที่ตั้งเอง": "CLIP compares the picture with your labels",
 "Classification — ทายกลุ่ม/คลาส": "Classification — predict a group/class",
 "Claude กำลังคิด…": "Claude is thinking…",
 "Claude ไม่สามารถแปลเนื้อหานี้ได้ ลองเลือกรูปแบบอื่น": "Claude could not translate this; try another format",
@@ -1096,6 +1114,8 @@ PB.I18N_EN = {
 "IsolationForest · ตาราง": "IsolationForest · table",
 "KMeans + PCA · ตาราง": "KMeans + PCA · table",
 "KMeans รอบเริ่มต้น {0}/{1}": "KMeans initialization {0}/{1}",
+"LLM ตอบคำถาม": "LLM answers questions",
+"LLM ถาม-ตอบ": "LLM Q&A",
 "LinearRegression · ตาราง": "LinearRegression · table",
 "LinearRegression หาสมการเส้นตรงจากฟีเจอร์ และ R² บอกว่าโมเดลอธิบายความแปรปรวนของคำตอบได้กี่ส่วน": "LinearRegression finds a straight-line equation of the features, and R² tells how much of the variation in the answers the model explains",
 "LogisticRegression ยังไม่ลู่เข้า ลองเพิ่ม max_iter หรือปรับสเกลข้อมูลด้วย StandardScaler": "LogisticRegression did not converge; try a larger max_iter or scale the data with StandardScaler",
@@ -1105,9 +1125,13 @@ PB.I18N_EN = {
 "MAE เฉลี่ย:": "Mean MAE:",
 "MAPE ของโมเดล:": "MAPE of the model:",
 "MLP ยังไม่ลู่เข้าใน {0} รอบ ลองเพิ่ม max_iter": "The MLP did not converge in {0} iterations; try a larger max_iter",
+"Machine Learning คืออะไร": "What is machine learning?",
+"Machine Learning คืออะไร อธิบายให้นักเรียนมัธยมเข้าใจ": "What is machine learning? Explain it for high-school students.",
 "MaxAbsScaler: หารด้วยค่าสัมบูรณ์มากสุด เก็บศูนย์และเครื่องหมายไว้": "MaxAbsScaler: divides by the largest absolute value, keeping zeros and signs",
 "MinMaxScaler คำนวณ (x − ค่าต่ำสุด) ÷ (ค่าสูงสุด − ค่าต่ำสุด) ค่าต่ำสุดจึงเป็น 0 และค่าสูงสุดเป็น 1": "MinMaxScaler computes (x − min) ÷ (max − min), so the minimum becomes 0 and the maximum 1",
 "MinMaxScaler: ค่าต่ำสุดเป็น 0 ค่าสูงสุดเป็น 1 รูปร่างการกระจายเหมือนเดิม แต่ไวต่อค่าผิดปกติ": "MinMaxScaler: the minimum becomes 0 and the maximum 1; the shape of the distribution is unchanged, but it is sensitive to outliers",
+"MobileNetV2 · รูปภาพ · โหลดโมเดล 4 MB": "MobileNetV2 · pictures · 4 MB model",
+"MobileNetV2 คิดว่ารูปนี้คืออะไร": "What MobileNetV2 thinks the picture is",
 "MultinomialNB รับเฉพาะค่าที่ไม่ติดลบ": "MultinomialNB accepts only non-negative values",
 "Normalize: ปรับหลายคอลัมน์ตัวเลขให้อยู่ในสเกลเดียวกันแล้วเขียนทับในตาราง (ค่าว่างยังว่างอยู่) · ถ้าจะสร้างโมเดลต่อ ควรปรับสเกลหลังแบ่งข้อมูลฝึก/ทดสอบ หรือใช้ไปป์ไลน์": "Normalize: put several numeric columns on the same scale and overwrite them in the table (missing values stay missing) · if a model comes next, scale after the train/test split or use a pipeline",
 "One-hot encoding: สร้างคอลัมน์ใหม่ต่อหนึ่งหมวดหมู่ ให้โมเดลอ่านข้อความเป็นตัวเลขได้": "One-hot encoding: one new column per category, so that a model can read text as numbers",
@@ -1115,6 +1139,7 @@ PB.I18N_EN = {
 "PyThaiNLP ตัดคำด้วยพจนานุกรม (newmm) ส่วนคำหยุดคือคำที่พบบ่อยแต่ไม่ช่วยบอกความหมาย จึงมักตัดออกก่อนนับคำ": "PyThaiNLP segments words with a dictionary (newmm); stopwords are frequent but meaningless, so they are usually removed before counting",
 "Python ทำงานจากบนลงล่าง จึงต้องสร้าง `total` ก่อนจะสั่ง print": "Python runs from top to bottom, so `total` must be created before the print",
 "Python พื้นฐาน": "Python basics",
+"Qwen2.5-0.5B + MobileNetV2 · LLM · โหลดโมเดลประมาณ 520 MB": "Qwen2.5-0.5B + MobileNetV2 · LLM · about 520 MB of models",
 "RandomForestClassifier · ตาราง": "RandomForestClassifier · table",
 "Regression — ทายตัวเลข": "Regression — predict a number",
 "Robust (มัธยฐาน/IQR)": "Robust (median/IQR)",
@@ -1147,6 +1172,7 @@ PB.I18N_EN = {
 "X ต้องเป็นตาราง 2 มิติ จึงใช้ df[[\"t\"]] (วงเล็บ 2 ชั้น)": "X must be a 2-D table, hence df[[\"t\"]] (double brackets)",
 "X มี {0} แถว แต่ y มี {1} แถว": "X has {0} rows but y has {1}",
 "X และ y มีจำนวนแถวไม่เท่ากัน": "X and y have different numbers of rows",
+"YOLOS-tiny · กรอบของคนและลูกฟุตบอล · โหลดโมเดล 10 MB": "YOLOS-tiny · boxes around players and the ball · 10 MB model",
 "`.mean()` หาค่าเฉลี่ย และ `.value_counts()` นับว่าแต่ละค่ามีกี่ครั้ง — สองคำสั่งที่ใช้บ่อยที่สุดตอนสำรวจข้อมูล": "`.mean()` gives the average and `.value_counts()` counts how often each value occurs — two of the most used commands when exploring data",
 "`X_future` มีคอลัมน์ชุดเดียวกับ X เรียงลำดับเดียวกัน": "`X_future` has the same columns as X, in the same order",
 "`X` มีคอลัมน์ horsepower และ weight": "`X` has the columns horsepower and weight",
@@ -1202,11 +1228,13 @@ PB.I18N_EN = {
 "cv ต้องเป็นจำนวนเต็มตั้งแต่ 2 ขึ้นไป": "cv must be a whole number of 2 or more",
 "cv_results_ (ตาราง)": "cv_results_ (table)",
 "decompose ใช้กับคอลัมน์เดียว (Series) เช่น df[\"passengers\"]": "decompose takes one column (a Series), e.g. df[\"passengers\"]",
+"def ask_llm(llm, prompt, system=\"\", max_new_tokens=128):\n    \"\"\"ส่งคำถาม (prompt) ให้ LLM แล้วได้คำตอบเป็นข้อความ\n    system = คำสั่งกำกับวิธีตอบ · max_new_tokens = ความยาวคำตอบสูงสุด (นับเป็นโทเคน)\n    do_sample=False: เลือกคำที่น่าจะเป็นที่สุดทุกครั้ง ถามซ้ำจึงได้คำตอบเดิม\"\"\"\n    messages = [{\"role\": \"system\", \"content\": system}] if system else []\n    messages.append({\"role\": \"user\", \"content\": prompt})\n    out = llm(messages, max_new_tokens=max_new_tokens, do_sample=False,\n              tokenizer_encode_kwargs={\"enable_thinking\": False})  # Qwen3: ตอบทันที ไม่แสดงขั้นตอนคิด\n    return out[0][\"generated_text\"][-1][\"content\"]": "def ask_llm(llm, prompt, system=\"\", max_new_tokens=128):\n    \"\"\"Send a question (prompt) to an LLM and get the answer as text\n    system = how it should answer · max_new_tokens = the longest answer (in tokens)\n    do_sample=False: always the most likely word, so the same question gives the same answer\"\"\"\n    messages = [{\"role\": \"system\", \"content\": system}] if system else []\n    messages.append({\"role\": \"user\", \"content\": prompt})\n    out = llm(messages, max_new_tokens=max_new_tokens, do_sample=False,\n              tokenizer_encode_kwargs={\"enable_thinking\": False})  # Qwen3: answer at once, without the thinking steps\n    return out[0][\"generated_text\"][-1][\"content\"]",
 "def clip_outliers(s, method=\"iqr\", k=1.5):\n    \"\"\"ตัดค่าที่เกินขอบเขตให้เท่ากับขอบล่างหรือขอบบน (winsorize)\"\"\"\n    low, high = outlier_bounds(s, method, k)\n    return s.clip(low, high)": "def clip_outliers(s, method=\"iqr\", k=1.5):\n    \"\"\"Clip values beyond the limits to the lower or upper limit (winsorize)\"\"\"\n    low, high = outlier_bounds(s, method, k)\n    return s.clip(low, high)",
 "def compare_models(models, X_train, y_train, X_test, y_test):\n    \"\"\"ฝึกและวัดผลหลายโมเดลด้วยข้อมูลชุดเดียวกัน แล้วคืนตารางคะแนน\"\"\"\n    rows = []\n    for model in models:\n        name = type(model[-1] if hasattr(model, \"steps\") else model).__name__\n        model.fit(X_train, y_train)\n        y_pred = model.predict(X_test)\n        if is_classifier(model):\n            rows.append({\"model\": name,\n                         \"accuracy\": accuracy_score(y_test, y_pred),\n                         \"f1_macro\": f1_score(y_test, y_pred, average=\"macro\")})\n        else:\n            rows.append({\"model\": name,\n                         \"r2\": r2_score(y_test, y_pred),\n                         \"mae\": mean_absolute_error(y_test, y_pred)})\n    table = pd.DataFrame(rows)\n    return table.sort_values(table.columns[1], ascending=False).reset_index(drop=True)": "def compare_models(models, X_train, y_train, X_test, y_test):\n    \"\"\"Train and score several models on the same data and return a table of scores\"\"\"\n    rows = []\n    for model in models:\n        name = type(model[-1] if hasattr(model, \"steps\") else model).__name__\n        model.fit(X_train, y_train)\n        y_pred = model.predict(X_test)\n        if is_classifier(model):\n            rows.append({\"model\": name,\n                         \"accuracy\": accuracy_score(y_test, y_pred),\n                         \"f1_macro\": f1_score(y_test, y_pred, average=\"macro\")})\n        else:\n            rows.append({\"model\": name,\n                         \"r2\": r2_score(y_test, y_pred),\n                         \"mae\": mean_absolute_error(y_test, y_pred)})\n    table = pd.DataFrame(rows)\n    return table.sort_values(table.columns[1], ascending=False).reset_index(drop=True)",
 "def compare_models_cv(models, X, y, cv=5):\n    \"\"\"วัดผลหลายโมเดลด้วย cross-validation (แบ่งข้อมูล cv ส่วน สลับกันเป็นชุดทดสอบ) แล้วคืนตารางคะแนนเฉลี่ย\"\"\"\n    rows = []\n    for model in models:\n        name = type(model[-1] if hasattr(model, \"steps\") else model).__name__\n        scores = cross_val_score(model, X, y, cv=cv)\n        rows.append({\"model\": name, \"mean_score\": scores.mean(), \"std_score\": scores.std()})\n    table = pd.DataFrame(rows)\n    return table.sort_values(\"mean_score\", ascending=False).reset_index(drop=True)": "def compare_models_cv(models, X, y, cv=5):\n    \"\"\"Score several models with cross-validation (cv parts, each used once as the test set) and return a table of mean scores\"\"\"\n    rows = []\n    for model in models:\n        name = type(model[-1] if hasattr(model, \"steps\") else model).__name__\n        scores = cross_val_score(model, X, y, cv=cv)\n        rows.append({\"model\": name, \"mean_score\": scores.mean(), \"std_score\": scores.std()})\n    table = pd.DataFrame(rows)\n    return table.sort_values(\"mean_score\", ascending=False).reset_index(drop=True)",
 "def data_quality(df):\n    \"\"\"สรุปคุณภาพข้อมูลรายคอลัมน์: ชนิดข้อมูล จำนวนและร้อยละของค่าว่าง และจำนวนค่าที่ไม่ซ้ำกัน\"\"\"\n    return pd.DataFrame({\n        \"dtype\": df.dtypes.astype(str),\n        \"missing\": df.isnull().sum(),\n        \"missing_%\": (df.isnull().mean() * 100).round(1),\n        \"unique\": df.nunique(),\n    })": "def data_quality(df):\n    \"\"\"Data quality per column: data type, count and percentage of missing values, and number of distinct values\"\"\"\n    return pd.DataFrame({\n        \"dtype\": df.dtypes.astype(str),\n        \"missing\": df.isnull().sum(),\n        \"missing_%\": (df.isnull().mean() * 100).round(1),\n        \"unique\": df.nunique(),\n    })",
 "def decompose(series, period=12, model=\"additive\"):\n    \"\"\"แยกอนุกรมเวลาเป็นแนวโน้ม (trend) ฤดูกาล (seasonal) และส่วนที่เหลือ (resid) แบบคลาสสิก\n    (ได้ผลเท่ากับ seasonal_decompose ของ statsmodels)\"\"\"\n    if period % 2 == 0:\n        # period เป็นเลขคู่: ค่าเฉลี่ยเคลื่อนที่กึ่งกลางแบบ 2×period\n        trend = series.rolling(period, center=True).mean().rolling(2).mean().shift(-1)\n    else:\n        trend = series.rolling(period, center=True).mean()\n    detrended = series - trend if model == \"additive\" else series / trend\n    position = np.arange(len(series)) % period\n    season = detrended.groupby(position).mean()\n    season = season - season.mean() if model == \"additive\" else season / season.mean()\n    seasonal = pd.Series(season.to_numpy()[position], index=series.index)\n    resid = detrended - seasonal if model == \"additive\" else detrended / seasonal\n    return pd.DataFrame({\"observed\": series, \"trend\": trend, \"seasonal\": seasonal, \"resid\": resid})": "def decompose(series, period=12, model=\"additive\"):\n    \"\"\"Split a time series into trend, seasonal and residual (resid) parts, the classical way\n    (the same numbers as statsmodels' seasonal_decompose)\"\"\"\n    if period % 2 == 0:\n        # an even period: the 2×period centered moving average\n        trend = series.rolling(period, center=True).mean().rolling(2).mean().shift(-1)\n    else:\n        trend = series.rolling(period, center=True).mean()\n    detrended = series - trend if model == \"additive\" else series / trend\n    position = np.arange(len(series)) % period\n    season = detrended.groupby(position).mean()\n    season = season - season.mean() if model == \"additive\" else season / season.mean()\n    seasonal = pd.Series(season.to_numpy()[position], index=series.index)\n    resid = detrended - seasonal if model == \"additive\" else detrended / seasonal\n    return pd.DataFrame({\"observed\": series, \"trend\": trend, \"seasonal\": seasonal, \"resid\": resid})",
+"def detect_objects(detector, image, threshold=0.9):\n    \"\"\"หาวัตถุในรูป ได้ตาราง 1 แถวต่อ 1 วัตถุ: label (ชนิด) score (ความมั่นใจ 0–1)\n    และกรอบ xmin, ymin, xmax, ymax (พิกเซล) เรียงจากมั่นใจมากไปน้อย\"\"\"\n    found = detector(image, threshold=threshold)\n    rows = [{\"label\": d[\"label\"], \"score\": d[\"score\"], **d[\"box\"]} for d in found]\n    objects = pd.DataFrame(rows, columns=[\"label\", \"score\", \"xmin\", \"ymin\", \"xmax\", \"ymax\"])\n    return objects.sort_values(\"score\", ascending=False, ignore_index=True)": "def detect_objects(detector, image, threshold=0.9):\n    \"\"\"Find objects in a picture: a table with one row per object: label (kind), score (confidence 0–1)\n    and its box xmin, ymin, xmax, ymax (pixels), the most confident first\"\"\"\n    found = detector(image, threshold=threshold)\n    rows = [{\"label\": d[\"label\"], \"score\": d[\"score\"], **d[\"box\"]} for d in found]\n    objects = pd.DataFrame(rows, columns=[\"label\", \"score\", \"xmin\", \"ymin\", \"xmax\", \"ymax\"])\n    return objects.sort_values(\"score\", ascending=False, ignore_index=True)",
 "def find_outliers(df, col, method=\"iqr\", k=1.5):\n    \"\"\"แถวที่ค่าในคอลัมน์ col อยู่นอกขอบเขตค่าปกติ\"\"\"\n    low, high = outlier_bounds(df[col], method, k)\n    return df[(df[col] < low) | (df[col] > high)]": "def find_outliers(df, col, method=\"iqr\", k=1.5):\n    \"\"\"The rows whose value in column col is outside the normal range\"\"\"\n    low, high = outlier_bounds(df[col], method, k)\n    return df[(df[col] < low) | (df[col] > high)]",
 "def forecast_next(model, series, n_lags, steps):\n    \"\"\"พยากรณ์ต่อไปทีละช่วง โดยใช้ค่าที่ทำนายได้เป็นค่าย้อนหลัง (lag) ของช่วงถัดไป\"\"\"\n    history = list(series)\n    preds = []\n    for _ in range(steps):\n        row = {f\"lag_{i}\": history[-i] for i in range(1, n_lags + 1)}\n        y_next = float(model.predict(pd.DataFrame([row]))[0])\n        preds.append(y_next)\n        history.append(y_next)\n    return preds": "def forecast_next(model, series, n_lags, steps):\n    \"\"\"Forecast one period at a time, feeding each prediction back as a lag for the next period\"\"\"\n    history = list(series)\n    preds = []\n    for _ in range(steps):\n        row = {f\"lag_{i}\": history[-i] for i in range(1, n_lags + 1)}\n        y_next = float(model.predict(pd.DataFrame([row]))[0])\n        preds.append(y_next)\n        history.append(y_next)\n    return preds",
 "def make_future(df, date_col, steps=12, freq=\"MS\", season=\"month\"):\n    \"\"\"ตารางของ steps ช่วงเวลาถัดไป: วันที่ ลำดับเวลา t (นับต่อจากข้อมูลเดิม) และเดือน / ไตรมาส / วันในสัปดาห์\"\"\"\n    last = df[date_col].iloc[-1]\n    dates = pd.date_range(last, periods=steps + 1, freq=freq)\n    dates = dates[dates > last][:steps]\n    future = pd.DataFrame({date_col: dates, \"t\": np.arange(len(df), len(df) + steps)})\n    if season:\n        future[season] = getattr(future[date_col].dt, season)\n    return future": "def make_future(df, date_col, steps=12, freq=\"MS\", season=\"month\"):\n    \"\"\"A table of the next steps periods: the date, the time index t (counting on from the data) and the month / quarter / day of week\"\"\"\n    last = df[date_col].iloc[-1]\n    dates = pd.date_range(last, periods=steps + 1, freq=freq)\n    dates = dates[dates > last][:steps]\n    future = pd.DataFrame({date_col: dates, \"t\": np.arange(len(df), len(df) + steps)})\n    if season:\n        future[season] = getattr(future[date_col].dt, season)\n    return future",
@@ -1216,6 +1244,7 @@ PB.I18N_EN = {
 "def plot_forecast(dates, values, forecast, freq=\"MS\"):\n    \"\"\"วาดข้อมูลจริงต่อด้วยค่าพยากรณ์ (เส้นประ)\"\"\"\n    future = pd.date_range(dates.iloc[-1], periods=len(forecast) + 1, freq=freq)[1:]\n    plt.figure(figsize=(8, 4))\n    plt.plot(dates, values, label=\"ข้อมูลจริง\")\n    plt.plot(future, forecast, \"--\", label=\"พยากรณ์\")\n    plt.legend()\n    plt.show()": "def plot_forecast(dates, values, forecast, freq=\"MS\"):\n    \"\"\"Plot the actual data followed by the forecast (dashed)\"\"\"\n    future = pd.date_range(dates.iloc[-1], periods=len(forecast) + 1, freq=freq)[1:]\n    plt.figure(figsize=(8, 4))\n    plt.plot(dates, values, label=\"actual\")\n    plt.plot(future, forecast, \"--\", label=\"forecast\")\n    plt.legend()\n    plt.show()",
 "def remove_outliers(df, col, method=\"iqr\", k=1.5):\n    \"\"\"ลบแถวที่ค่าในคอลัมน์ col อยู่นอกขอบเขตค่าปกติ (แถวที่ค่าว่างยังอยู่)\"\"\"\n    low, high = outlier_bounds(df[col], method, k)\n    return df[~((df[col] < low) | (df[col] > high))]": "def remove_outliers(df, col, method=\"iqr\", k=1.5):\n    \"\"\"Drop the rows whose value in column col is outside the normal range (rows with missing values stay)\"\"\"\n    low, high = outlier_bounds(df[col], method, k)\n    return df[~((df[col] < low) | (df[col] > high))]",
 "def seasonal_naive(history, steps, season=12):\n    \"\"\"ค่าพยากรณ์แบบง่าย (baseline): ใช้ค่าของฤดูกาลล่าสุดซ้ำไปเรื่อย ๆ (season=1 คือใช้ค่าล่าสุดค่าเดียว)\"\"\"\n    last = np.asarray(history)[-season:]\n    return np.array([last[i % season] for i in range(steps)])": "def seasonal_naive(history, steps, season=12):\n    \"\"\"A simple baseline forecast: repeat the last season over and over (season=1 repeats the last value)\"\"\"\n    last = np.asarray(history)[-season:]\n    return np.array([last[i % season] for i in range(steps)])",
+"def show_image(image, objects=None, title=\"\"):\n    \"\"\"แสดงรูปภาพ ถ้าให้ตาราง objects จาก detect_objects มาด้วย จะวาดกรอบและชื่อวัตถุทับบนรูป\"\"\"\n    plt.figure(figsize=(8, 6))\n    plt.imshow(image)\n    if objects is not None:\n        for _, obj in objects.iterrows():\n            x, y = obj[\"xmin\"], obj[\"ymin\"]\n            w, h = obj[\"xmax\"] - x, obj[\"ymax\"] - y\n            plt.gca().add_patch(plt.Rectangle((x, y), w, h, fill=False, color=\"red\", linewidth=2))\n            plt.text(x, y, f\"{obj['label']} {obj['score']:.2f}\", color=\"white\", backgroundcolor=\"red\", fontsize=9)\n    plt.axis(\"off\")\n    plt.title(title)\n    plt.show()": "def show_image(image, objects=None, title=\"\"):\n    \"\"\"Show a picture; with the table objects from detect_objects, draw each box and name on it\"\"\"\n    plt.figure(figsize=(8, 6))\n    plt.imshow(image)\n    if objects is not None:\n        for _, obj in objects.iterrows():\n            x, y = obj[\"xmin\"], obj[\"ymin\"]\n            w, h = obj[\"xmax\"] - x, obj[\"ymax\"] - y\n            plt.gca().add_patch(plt.Rectangle((x, y), w, h, fill=False, color=\"red\", linewidth=2))\n            plt.text(x, y, f\"{obj['label']} {obj['score']:.2f}\", color=\"white\", backgroundcolor=\"red\", fontsize=9)\n    plt.axis(\"off\")\n    plt.title(title)\n    plt.show()",
 "def show_images(df, n=10, label=None, size=8):\n    \"\"\"แสดงภาพขนาด size×size จากคอลัมน์พิกเซล (ตัด label ออก)\"\"\"\n    pixels = df.drop(columns=[label]) if label else df\n    fig, axes = plt.subplots(1, n, figsize=(n * 1.2, 1.6))\n    for ax, (i, row) in zip(axes, pixels.head(n).iterrows()):\n        ax.imshow(row.to_numpy().reshape(size, size), cmap=\"gray_r\")\n        ax.set_title(str(df.loc[i, label]) if label else str(i))\n        ax.axis(\"off\")\n    plt.show()": "def show_images(df, n=10, label=None, size=8):\n    \"\"\"Show size×size images from the pixel columns (without the label)\"\"\"\n    pixels = df.drop(columns=[label]) if label else df\n    fig, axes = plt.subplots(1, n, figsize=(n * 1.2, 1.6))\n    for ax, (i, row) in zip(axes, pixels.head(n).iterrows()):\n        ax.imshow(row.to_numpy().reshape(size, size), cmap=\"gray_r\")\n        ax.set_title(str(df.loc[i, label]) if label else str(i))\n        ax.axis(\"off\")\n    plt.show()",
 "def thai_tokenize(text):\n    \"\"\"ตัดคำภาษาไทยด้วย PyThaiNLP (engine newmm) โดยไม่เก็บช่องว่าง\"\"\"\n    return word_tokenize(text, engine=\"newmm\", keep_whitespace=False)": "def thai_tokenize(text):\n    \"\"\"Split Thai text into words with PyThaiNLP (engine newmm), without keeping spaces\"\"\"\n    return word_tokenize(text, engine=\"newmm\", keep_whitespace=False)",
 "def ฟังก์ชัน": "def function",
@@ -1297,13 +1326,20 @@ PB.I18N_EN = {
 "y มีเพียงคลาสเดียว จึงเทียบความต่างระหว่างกลุ่มไม่ได้": "y has only one class, so there are no groups to compare",
 "y_pred = grid.predict(X_test) แล้ว print accuracy_score(y_test, y_pred)": "y_pred = grid.predict(X_test), then print accuracy_score(y_test, y_pred)",
 "y_pred = model.predict(X_test) หลังฝึกโมเดล": "y_pred = model.predict(X_test) after training the model",
+"zero-shot: ตั้งชื่อหมวดเอง (คั่นด้วยจุลภาค ใช้คำภาษาอังกฤษ) แล้ว CLIP บอกว่ารูปตรงกับหมวดไหน โดยไม่ต้องฝึกโมเดลใหม่ · score ของทุกหมวดรวมกันได้ 1": "zero-shot: name your own labels (separated by commas, in English) and CLIP tells which one the picture matches, without training a new model · the scores of all labels add up to 1",
 "{0}  · ตาราง {1} คอลัมน์{2}": "{0}  · table, {1} columns{2}",
 "{0} ({1}) · {2} แถว": "{0} ({1}) · {2} rows",
+"{0} ({1}) ถูกปิดไปแล้วเพื่อคืนหน่วยความจำ เพราะโหลด LLM ตัวที่ 3 ต่อจากนั้น": "{0} ({1}) was closed to free memory, because a third LLM was loaded after it",
 "{0} {1} คอลัมน์": "{0} on {1} columns",
 "{0} {1} ค่า": "{0}: {1} values",
 "{0} {1} ค่า เช่น {2}": "{0}: {1} values, e.g. {2}",
 "{0} · {1} แถว · {2}": "{0} · {1} rows · {2}",
 "{0} · ถ้าจะนำไปสร้างโมเดล ควรเรียนสเกลจากชุดฝึกเท่านั้น (ตัวช่วยเลือกโมเดลใส่ตัวปรับสเกลไว้ในไปป์ไลน์ให้)": "{0} · if a model comes next, learn the scale from the training set only (the model wizard puts the scaler in a pipeline for you)",
+"{0} กำลังดูรูป…": "{0} is looking at the picture…",
+"{0} กำลังตอบ ({1}/{2}): ": "{0} is answering ({1}/{2}): ",
+"{0} กำลังหาวัตถุ…": "{0} is looking for objects…",
+"{0} กำลังอ่านคำถาม…": "{0} is reading the question…",
+"{0} กำลังเทียบรูปกับหมวดที่ตั้ง…": "{0} is comparing the picture with your labels…",
 "{0} ของแต่ละรอบใน cross-validation": "{0} of each cross-validation fold",
 "{0} ข้อ {1} ระดับ ต่อบล็อกตามโจทย์ ตรวจคำตอบอัตโนมัติ": "{0} exercises in {1} levels, each checked automatically",
 "{0} ข้อ ตรวจคำตอบอัตโนมัติ": "{0} exercises, checked automatically",
@@ -1330,6 +1366,7 @@ PB.I18N_EN = {
 "{0} ยังไม่ลู่เข้า ลองเพิ่ม max_iter หรือปรับสเกลข้อมูล": "{0} did not converge; try a larger max_iter or scale the data",
 "{0} ว่าง {1}%": "{0} {1}% empty",
 "{0} เทียบกับ {1}": "{0} vs {1}",
+"{0} เป็นโมเดลสำหรับงาน{1} ใช้กับบล็อกนี้ไม่ได้": "{0} is a model for {1}; it cannot be used with this block",
 "{0} แถว": "{0} rows",
 "{0} แถว × {1} คอลัมน์": "{0} rows × {1} columns",
 "{0} แถว × {1} คอลัมน์ · {2}{3}": "{0} rows × {1} columns · {2}{3}",
@@ -1351,12 +1388,16 @@ PB.I18N_EN = {
 "ก.ค.": "Jul",
 "ก.พ.": "Feb",
 "ก.ย.": "Sep",
+"กด ▶ รัน อีกครั้ง ถ้ายังไม่ได้ให้เลือกโมเดลที่เล็กกว่า หรือปิดแท็บอื่นแล้วโหลดหน้าใหม่": "Press ▶ Run again; if it still fails, choose a smaller model, or close other tabs and reload the page",
+"กด ▶ รัน เพื่อโหลดโมเดลและให้โมเดลทำงาน": "Press ▶ Run to load the model and run it",
 "กด ▶ รัน แล้วตัวแปรทุกตัวที่โปรแกรมสร้างจะแสดงที่นี่ พร้อมชนิดข้อมูลแบบ Python": "Press ▶ Run and every variable the program creates will appear here with its Python type",
 "กด ▶ รัน แล้วตาราง ค่าตัววัด และกราฟจากโปรแกรมจะเรียงลงมาเหมือนโน้ตบุ๊ก Jupyter": "Press ▶ Run and the tables, metrics and charts of the program will appear below, like a Jupyter notebook",
+"กดช่องรูปเพื่อเลือกรูปตัวอย่าง หรืออัปโหลดรูปอีกครั้ง (รูปที่อัปโหลดอยู่ในเครื่องคุณเท่านั้น ต้องอัปโหลดใหม่ทุกครั้งที่เปิดหน้า)": "Tap the picture field to pick a sample picture, or upload the picture again (uploaded pictures stay on your computer only and must be uploaded again each time the page opens)",
 "กดช่องไฟล์เพื่ออัปโหลดหรือเลือกไฟล์": "Tap the file slot to upload or choose a file",
 "กรองข้อมูล · len · mean": "filtering · len · mean",
 "กรองแถว": "filter rows",
 "กรองแถวตามเงื่อนไข": "Filter rows by a condition",
+"กรอบ": "box",
 "กราฟ": "Charts",
 "กราฟ 4 แถว: ข้อมูลจริง · แนวโน้ม · ฤดูกาล · ส่วนที่เหลือ ใช้กับตารางจากบล็อก decompose(…) และคอลัมน์วันที่เป็นแกนเวลา (ปล่อยว่าง = ใช้ลำดับแถว)": "Four rows: observed · trend · seasonal · residual, for the table from the decompose(…) block with the date column as the time axis (left empty = the row order)",
 "กราฟ x–y": "x–y chart",
@@ -1376,6 +1417,7 @@ PB.I18N_EN = {
 "กลุ่มจาก K-Means เทียบกับสายพันธุ์จริง": "K-Means clusters compared with the real species",
 "กลุ่มจาก {0} (แสดงด้วย PCA 2 มิติ)": "Clusters from {0} (shown in 2-D with PCA)",
 "กล่องหนึ่งกล่องต่อหนึ่งคอลัมน์: เทียบช่วงของค่าแต่ละคอลัมน์ (เห็นชัดว่าทำไมต้องปรับสเกล) และจุดนอกหนวดคือค่าผิดปกติตามกฎ 1.5×IQR": "One box per column: compare the ranges of the columns (it shows why scaling matters); points beyond the whiskers are outliers by the 1.5×IQR rule",
+"กว้าง (พิกเซล)": "width (pixels)",
 "การกระจายของ {0}": "Distribution of {0}",
 "การกระจายของ {0} แยกตาม {1}": "Spread of {0} by {1}",
 "การกระจายของค่าในแต่ละคอลัมน์ · จุด = ค่าผิดปกติ (นอก 1.5×IQR)": "Spread of each column · dots = outliers (beyond 1.5×IQR)",
@@ -1387,11 +1429,13 @@ PB.I18N_EN = {
 "การถดถอยโลจิสติก": "logistic regression",
 "การปรับสเกลทำให้ทุกคอลัมน์มีน้ำหนักใกล้กันในโมเดลที่ใช้ระยะทาง (KNN, SVM, K-Means) โดยไม่เปลี่ยนรูปร่างการกระจายของข้อมูล": "Scaling gives every column a similar weight in distance-based models (KNN, SVM, K-Means) without changing the shape of the distribution",
 "การลองพารามิเตอร์หลายค่าด้วยลูปคือการปรับจูนโมเดลแบบพื้นฐาน (ระดับ 3 จะใช้ GridSearchCV ทำแทนในคำสั่งเดียว)": "Trying several parameter values in a loop is basic model tuning (level 3 uses GridSearchCV to do it in one command)",
+"การแข่งขันฟุตบอล": "a football match",
 "การแบ่งข้อมูลครั้งเดียวอาจได้ชุดทดสอบที่ง่ายหรือยากเกินจริง ให้วัด `model` ด้วย `cross_val_score` แบบ 5 รอบ เก็บในตัวแปร `scores` แล้วแสดงคะแนนแต่ละรอบ ค่าเฉลี่ย และส่วนเบี่ยงเบนมาตรฐาน": "A single split may give a test set that is unusually easy or hard. Score `model` with 5-fold `cross_val_score` into the variable `scores`, then show each fold's score, the mean and the standard deviation",
 "การแบ่งข้อมูลเรียงตามเวลา (shuffle=False): ชุดทดสอบคือ 29 เดือนสุดท้าย ไม่สุ่มสลับ": "The split keeps the time order (shuffle=False): the test set is the last 29 months, not a random sample",
 "การแปลด้วย Claude ใช้ได้เมื่อเปิดแอปนี้ใน Claude เท่านั้น ": "Translating with Claude works only when this app is open in Claude. ",
 "การแปลถูกขัดจังหวะ กด \"แปล\" เพื่อลองอีกครั้ง": "The translation was interrupted; press \"Translate\" to try again",
 "การใช้ Claude ถูกปิดในมุมมองนี้": "Claude is turned off in this view",
+"การ์ดจอ (WebGPU)": "the graphics card (WebGPU)",
 "กำลังตรวจ…": "Checking…",
 "กำลังตัดคำภาษาไทย…": "Segmenting Thai text…",
 "กำลังทำ": "In progress",
@@ -1401,6 +1445,8 @@ PB.I18N_EN = {
 "กำลังรัน…": "Running…",
 "กำลังสร้าง PDF…": "Creating the PDF…",
 "กำลังสร้าง PDF… หน้า {0} จาก {1}": "Creating the PDF… page {0} of {1}",
+"กำลังโหลดรูป…": "Loading the picture…",
+"กำลังโหลดโมเดล {0}…": "Loading the {0} model…",
 "กำหนดค่าให้ {0} ก่อนใช้งาน (ดูลำดับบล็อกจากบนลงล่าง)": "Give {0} a value before using it (blocks run from top to bottom)",
 "กำหนดให้เป็นลิสต์ว่างก่อน เช่น items = []": "Set it to an empty list first, e.g. items = []",
 "ก่อนปรับสเกล": "Before scaling",
@@ -1558,6 +1604,7 @@ PB.I18N_EN = {
 "คัดลอกแล้ว": "Copied",
 "คัดลอกโค้ด Python": "Copy Python code",
 "คัดลอกโค้ด Python แล้ว": "Python code copied",
+"คำตอบที่มั่นใจที่สุด:": "Most confident answer:",
 "คำตอบยาวเกินไปจึงถูกตัด ลองแปลทีละส่วน": "The answer was too long and got cut off; try translating part by part",
 "คำนวณ": "compute",
 "คำนวณ {0} กับข้อความไม่ได้": "Cannot apply {0} to text",
@@ -1659,6 +1706,7 @@ PB.I18N_EN = {
 "จัดคอลัมน์ให้ตรงกับตอนฝึก": "same columns as training",
 "จัดช่องแยกบรรทัด": "External inputs",
 "จัดช่องในบรรทัดเดียว": "Inline inputs",
+"จัดรูปเข้าหมวดที่ตั้งชื่อเอง (คำภาษาอังกฤษ)": "sorts pictures into labels you name (English words)",
 "จัดเรียงบล็อก": "Clean up blocks",
 "จากการรันล่าสุด": "from the last run",
 "จากข้อมูล `tips` ให้หาทิปเฉลี่ยของแต่ละวันด้วย `groupby` แล้ววาดกราฟแท่งเปรียบเทียบทิปของแต่ละวัน": "With the `tips` data, find the mean tip of each day with `groupby`, then draw a bar chart comparing the days",
@@ -1677,16 +1725,20 @@ PB.I18N_EN = {
 "จำนวนรอบ": "The number of repeats",
 "จำนวนรอบ cv มากกว่าจำนวนข้อมูลในทุกคลาส": "cv has more folds than any class has samples",
 "จำนวนรอบ cv มากกว่าจำนวนแถว": "cv has more folds than there are rows",
+"จำนวนวัตถุแต่ละชนิด:": "Objects of each kind:",
 "จำนวนสมาชิก/จำนวนแถว": "Number of items / rows",
 "จำนวนแต่ละ {0}": "Count of each {0}",
 "จำนวนแถวของสองคอลัมน์ไม่เท่ากัน": "The two columns have different numbers of rows",
 "จำนวนแถวซ้ำ:": "Duplicated rows:",
 "จำนวนแถวที่ซ้ำกัน": "Number of duplicated rows",
 "จำแนกข้อความ": "Text classification",
+"จำแนกตามหมวดที่ตั้งเอง": "Classify into your labels",
+"จำแนกตามหมวดที่ตั้งเอง (zero-shot): ไม่ต้องฝึกโมเดลใหม่": "Classify into your own labels (zero-shot): no new training",
 "จำแนกประเภท": "Classification",
 "จำแนกประเภท = accuracy, พยากรณ์ค่า = R²": "classification = accuracy, regression = R²",
 "จำแนกพันธุ์ดอกไอริส": "Classify iris species",
 "จำแนกภาพ": "Image classification",
+"จำแนกภาพตามหมวดที่ตั้งเอง": "zero-shot image classification",
 "จำแนกรีวิวด้วยคำภาษาไทย": "Classify reviews with Thai words",
 "จุดผิดปกติ (-1) เทียบกับจุดปกติ (1)": "Anomalies (-1) compared with normal points (1)",
 "จุดยิ่งใกล้เส้นทแยงยิ่งทำนายแม่น (ใช้กับงานพยากรณ์ค่า)": "The closer the points are to the diagonal, the better the predictions (for regression)",
@@ -1727,6 +1779,8 @@ PB.I18N_EN = {
 "ดอกไอริส": "Iris flowers",
 "ดาวน์โหลด": "Download",
 "ดาวน์โหลดชุดโค้ด (.zip)": "Download code package (.zip)",
+"ดาวน์โหลดโมเดล {0} {1} / {2} MB": "Downloading the {0} model {1} / {2} MB",
+"ดาวน์โหลดโมเดล {0} จาก huggingface.co ไม่ได้": "Could not download the {0} model from huggingface.co",
 "ดาวน์โหลดได้เมื่อเปิดในหน้าแอปเต็ม": "Downloads work when the app is open in its full page",
 "ดูทั้งหมด": "Fit to screen",
 "ดูที่ผลลัพธ์": "See the results",
@@ -1746,6 +1800,8 @@ PB.I18N_EN = {
 "ต.ค.": "Oct",
 "ตกลง": "OK",
 "ตรรกะ": "Logic",
+"ตรวจการเชื่อมต่ออินเทอร์เน็ต (เครือข่ายบางแห่งปิด huggingface.co) แล้วกด ▶ รัน อีกครั้ง": "Check the internet connection (some networks block huggingface.co), then press ▶ Run again",
+"ตรวจการเชื่อมต่ออินเทอร์เน็ต แล้วกด ▶ รัน อีกครั้ง": "Check the internet connection, then press ▶ Run again",
 "ตรวจคอลัมน์เป้าหมาย หรือใช้ f_regression กับเป้าหมายที่เป็นตัวเลข": "Check the target column, or use f_regression for a numeric target",
 "ตรวจคำตอบ": "Check",
 "ตรวจคุณภาพ": "Check quality",
@@ -1753,6 +1809,7 @@ PB.I18N_EN = {
 "ตรวจคุณภาพอีกครั้ง": "Check quality again",
 "ตรวจคุณภาพอีกครั้งหลังทำความสะอาด": "Check the quality again after cleaning",
 "ตรวจผลหลังปรับสเกล": "Check the result after scaling",
+"ตรวจลิงก์ของรูป (ต้องเป็นไฟล์รูป .jpg .png .webp) หรือดาวน์โหลดรูปมาแล้วอัปโหลดแทน เพราะบางเว็บไม่ให้หน้าเว็บอื่นอ่านรูป": "Check the link (it must be a picture file: .jpg .png .webp), or download the picture and upload it instead, because some websites do not let other pages read their pictures",
 "ตรวจสอบการกรองข้อมูลหรือ dropna() ที่อาจลบทุกแถว": "Check filters or a dropna() that may have removed every row",
 "ตรวจสอบคอลัมน์ที่ใช้พยากรณ์": "Check the column used for forecasting",
 "ตรวจสอบคอลัมน์เป้าหมาย": "Check the target column",
@@ -1765,6 +1822,8 @@ PB.I18N_EN = {
 "ตรวจไขว้ตามเวลา": "time-series cross-validation",
 "ตอนนี้ {0} มิลลิวินาที/ขั้น": "Now {0} ms per step",
 "ตอนฝึก: ": "At training: ",
+"ตอบภาษาไทยได้": "can answer in Thai",
+"ตอบเป็นภาษาไทย สั้นและเข้าใจง่าย": "Answer briefly and simply.",
 "ตัด , ฿ บาท % ออกก่อน": "remove , ฿ units % first",
 "ตัดขอบ (IQR)": "Clip (IQR)",
 "ตัดขอบ (clip)": "Clip",
@@ -1810,6 +1869,8 @@ PB.I18N_EN = {
 "ตัวแปร `total` มีค่า 1710 (45 × 38)": "The variable `total` is 1710 (45 × 38)",
 "ตัวแปร {0} ยังไม่มีค่า": "Variable {0} has no value yet",
 "ตัวแปร {0} ไม่ใช่ตารางข้อมูล (DataFrame) แต่เป็น {1}": "Variable {0} is not a table (DataFrame) but a {1}",
+"ตัวแปร {0} ไม่ใช่รูปภาพ แต่เป็น {1}": "Variable {0} is not a picture but a {1}",
+"ตัวแปร {0} ไม่ใช่โมเดล AI แต่เป็น {1}": "Variable {0} is not an AI model but a {1}",
 "ตัวแปร {0} ไม่ใช่โมเดล แต่เป็น {1}": "Variable {0} is not a model but a {1}",
 "ตัวแปร · เลขคณิต · print": "variables · arithmetic · print",
 "ตัวแปร ฟังก์ชัน เงื่อนไข ลูป": "Variables, functions, conditions, loops",
@@ -1852,6 +1913,7 @@ PB.I18N_EN = {
 "ต่อขั้นตอนเตรียมข้อมูลกับโมเดลเป็นชุดเดียว fit/predict ครั้งเดียวทำทุกขั้น": "Chain a preparation step and a model into one unit: a single fit/predict runs every step",
 "ต่อขั้นตอนเป็นไปป์ไลน์": "Chain steps into a pipeline",
 "ต่อข้อความ": "join text",
+"ต่อข้อความเป็นคำถาม เช่น ถามต่อจากผลของโมเดลภาพ": "Build a question from text, e.g. from the answer of an image model",
 "ต่อทุกบล็อกคำสั่งเป็นโปรแกรมเดียว ไม่มีบล็อกลอยอยู่": "All statement blocks form one program, with no loose blocks",
 "ต่อท้าย %1 += ข้อความ %2": "append %1 += text %2",
 "ต่อบล็อก model.fit(X_train, y_train)": "Attach a model.fit(X_train, y_train) block",
@@ -1873,6 +1935,7 @@ PB.I18N_EN = {
 "ต้นไม้ตัดสินใจลึกไม่เกิน 3 ชั้น": "A decision tree at most 3 levels deep",
 "ต้นไม้เล็กหลายต้นที่ค่อย ๆ แก้ส่วนที่ทายพลาด มักแม่นยำสูง": "Many small trees that gradually fix the errors; often very accurate",
 "ต้องกำหนด alpha, span หรือ com": "Give alpha, span or com",
+"ต้องต่ออินเทอร์เน็ต ครั้งแรกดาวน์โหลดโมเดล (ขนาดอยู่ใต้ชื่อโครงงาน) แล้วเบราว์เซอร์เก็บไว้ในแคช": "Needs the internet: the first run downloads the models (sizes under each title), then the browser keeps them in its cache",
 "ต้องฝึกโมเดลก่อนจึงจะ predict และอ่าน coef_ ได้": "The model must be trained before you can predict or read coef_",
 "ต้องมีบล็อก model.fit(X_train, y_train) หลังบล็อกสร้างโมเดล": "A model.fit(X_train, y_train) block is needed after the model is created",
 "ต้องมีอย่างน้อย 2 กลุ่ม (และน้อยกว่าจำนวนข้อมูล) จึงคำนวณ silhouette ได้": "The silhouette needs at least 2 clusters (and fewer clusters than samples)",
@@ -1881,6 +1944,10 @@ PB.I18N_EN = {
 "ต้องเป็นอาร์เรย์ 1 มิติ": "Must be a 1-dimensional array",
 "ต้องโหลดข้อมูลก่อนจึงจะดูข้อมูลได้ บล็อก `df = …` จึงต้องอยู่บนสุด": "The data must be loaded before it can be viewed, so the `df = …` block goes first",
 "ต้องใส่อาร์เรย์หรือลิสต์": "An array or list is required",
+"ถนนในเมือง": "city streets",
+"ถาม LLM": "Ask an LLM",
+"ถาม LLM เป็นภาษาไทย + เล่าเรื่องจากรูป": "Ask an LLM + tell about a picture",
+"ถามคำถาม แล้วแสดงหรือเก็บคำตอบไว้ในตัวแปร": "Ask a question, then print the answer or keep it in a variable",
 "ถ้า": "if",
 "ถ้า predict ก่อน fit จะเกิด NotFittedError เพราะโมเดลยังไม่ได้เรียน": "Predicting before fit raises NotFittedError because the model has not learned anything yet",
 "ถ้าจะสร้างโมเดล ให้เรียนสเกลจากชุดฝึกเท่านั้น ข้อถัดไปใช้ไปป์ไลน์ทำให้อัตโนมัติ": "When building a model, learn the scale from the training set only; the next exercise does this automatically with a pipeline",
@@ -1937,6 +2004,7 @@ PB.I18N_EN = {
 "ทุกช่องในไปป์ไลน์ต้องเป็นตัวแปลงข้อมูลหรือโมเดล": "Every slot of a pipeline must be a transformer or a model",
 "ทุกบล็อกที่สร้างคือคำสั่ง pandas / scikit-learn จริง": "Every block created is real pandas / scikit-learn code",
 "ทุกโมเดลใน scikit-learn ใช้ขั้นตอนเดียวกัน: สร้าง → `fit(X_train, y_train)` → `predict(X_test)` แล้ววัดผลเทียบกับคำตอบจริง `y_test`": "Every scikit-learn model follows the same steps: create → `fit(X_train, y_train)` → `predict(X_test)`, then compare with the true answers `y_test`",
+"ทุ่งหญ้าสะวันนา": "the savanna",
 "ธ.ค.": "Dec",
 "นกเพนกวิน": "Penguins",
 "นับ %1 จาก %2 ถึง %3 ทีละ %4": "count %1 from %2 to %3 by %4",
@@ -1952,6 +2020,7 @@ PB.I18N_EN = {
 "บล็อก": "Blocks",
 "บล็อก \"คำนวณ\" เป็นบล็อกค่า ต้องเสียบเข้าในบล็อก print( ) ก่อนจึงจะแสดงผล": "The \"compute\" block is a value block; plug it into a print( ) block to show it",
 "บล็อก \"จัดกลุ่มสรุป\" มี 3 ช่อง: จัดกลุ่มตาม (day) คอลัมน์ที่สรุป (tip) และวิธีสรุป (mean)": "The \"group and summarize\" block has 3 slots: the grouping column (day), the column to summarize (tip) and how (mean)",
+"บล็อก AI สำเร็จรูปทำงานเมื่อกด ▶ รัน เท่านั้น": "Ready-made AI blocks run only with the ▶ Run button",
 "บล็อก `df = …` ตอนนี้เลือก titanic อยู่ ให้คลิกเปลี่ยนเป็น iris": "The `df = …` block currently loads titanic; click it and choose iris",
 "บล็อก df = df.drop_duplicates(…) คืนตารางใหม่ จึงต้องเก็บกลับในตัวแปร df": "The df = df.drop_duplicates(…) block returns a new table, so it must be stored back in df",
 "บล็อก df[\"passengers\"].ewm(alpha=0.3, adjust=False).mean() ใส่ในคอลัมน์ ewm": "The df[\"passengers\"].ewm(alpha=0.3, adjust=False).mean() block, stored in the column ewm",
@@ -1984,6 +2053,7 @@ PB.I18N_EN = {
 "บล็อกที่จะสร้าง": "Blocks to be created",
 "บล็อกที่ต้องใช้วางไว้{0}โปรแกรมแล้ว ลากไปต่อให้ถูกลำดับ และแก้ค่าที่ยังไม่ตรงโจทย์": "The blocks you need are placed {0} the program; drag them into the right order and fix any values that do not match the task",
 "บล็อกนับคำที่พบบ่อยต้องใช้กับคอลัมน์ tokens ที่ตัดคำแล้ว": "The count frequent words block works on the segmented tokens column",
+"บล็อกนี้ใช้โมเดลของงาน \"{0}\" ({1})": "This block needs a model for \"{0}\" ({1})",
 "บล็อกผลการค้นหา เลือก best_score_ แล้วใส่ใน print": "The search result block with best_score_, inside a print",
 "บล็อกวัดผล mean_absolute_error เปลี่ยนค่าทำนายเป็น y_naive": "An evaluate block with mean_absolute_error, with the predictions changed to y_naive",
 "บล็อกสร้างโมเดล ฝึก และ append ต้องอยู่ข้างในลูปทั้งสามบล็อก": "The create-model, train and append blocks must all three be inside the loop",
@@ -2007,6 +2077,7 @@ PB.I18N_EN = {
 "บางคลาสมีข้อมูลเพียง {0} แถว น้อยกว่าจำนวนรอบ cv={1}": "Some class has only {0} rows, fewer than cv={1} folds",
 "บีบหลายคอลัมน์เหลือ 2 มิติเพื่อวาดกราฟ": "Compress many columns into 2 dimensions for a chart",
 "บีบหลายคอลัมน์ให้เหลือ 2–3 มิติที่เก็บความแปรปรวนไว้มากที่สุด ใช้วาดกราฟหรือลดฟีเจอร์": "Compresses many columns into 2–3 dimensions that keep the most variance; for plotting or reducing features",
+"ประมาณ {0} MB": "about {0} MB",
 "ปรับสเกล": "Scaling",
 "ปรับสเกล (Normalize)": "Scale (normalize)",
 "ปรับสเกล (Normalize) ด้วย {0}: {1}": "Scale (normalize) with {0}: {1}",
@@ -2026,6 +2097,7 @@ PB.I18N_EN = {
 "ปัดเศษได้เฉพาะตัวเลข": "Only numbers can be rounded",
 "ปิด": "Close",
 "ปิดการทำงานบล็อก": "Disable block",
+"ปิดแท็บอื่น หรือเลือกโมเดลที่เล็กกว่า": "Close other tabs, or choose a smaller model",
 "ป่าสุ่ม (Random Forest)": "random forest",
 "ป่าแยกตัว (หาค่าผิดปกติ)": "isolation forest (anomalies)",
 "ป้อนค่า": "Enter a value",
@@ -2043,6 +2115,7 @@ PB.I18N_EN = {
 "ผังงาน": "Flowchart",
 "ผังงานของโปรแกรม": "Flowchart of the program",
 "ผิดพลาดหลัง {0} วินาที": "Error after {0} s",
+"ผีเสื้อ": "a butterfly",
 "ผู้โดยสารรายเดือน": "Monthly passengers",
 "ผู้โดยสารรายเดือน พร้อมคอลัมน์วันที่": "Monthly passengers with a date column",
 "ผู้โดยสารรายเดือน: y = passengers": "Monthly passengers: y = passengers",
@@ -2091,7 +2164,9 @@ PB.I18N_EN = {
 "พารามิเตอร์ที่ใช้ได้: ": "Available parameters: ",
 "พิมพ์ข้อความกำกับตามด้วยค่า เช่น print(\"Accuracy:\", acc)": "Print a label followed by a value, e.g. print(\"Accuracy:\", acc)",
 "พิมพ์ค่าเอง": "Type a value",
+"พิมพ์ชื่อหมวดคั่นด้วยจุลภาค เช่น cat, dog, bird": "Type the labels separated by commas, e.g. cat, dog, bird",
 "พิมพ์ชื่อเอง": "Type a name",
+"พิมพ์ลิงก์รูปเอง": "Type a link",
 "พิมพ์ในช่อง เช่น \"-\", \"?\", \"ไม่ระบุ\"": "Type them in the slot, e.g. \"-\", \"?\", \"unknown\"",
 "พื้นฐาน Python กับข้อมูล": "Python basics with data",
 "พื้นฐาน Python และ pandas": "Python and pandas basics",
@@ -2110,6 +2185,7 @@ PB.I18N_EN = {
 "ภาษาคำอธิบาย": "Explanation language",
 "ภาษาอื่น": "Other languages",
 "ภาษาไทย": "Thai",
+"ภาษาไทยดีที่สุดในชุดนี้": "the best Thai of these",
 "ภาษาไทยเขียนติดกันไม่เว้นวรรค ต้องตัดคำก่อนนับคำ ให้ตัดคำคอลัมน์ `text` แบบตัดคำหยุดออก เก็บในคอลัมน์ใหม่ `tokens` แล้วแสดง 10 คำที่พบบ่อยที่สุด": "Thai is written without spaces between words, so it must be segmented before counting words. Segment the `text` column without stopwords into a new column `tokens`, then show the 10 most frequent words",
 "ภาษาไทยใช้ analyzer=\"char_wb\" หรือ \"word\" + ตัดคำไทย": "For Thai use analyzer=\"char_wb\", or \"word\" with Thai word segmentation",
 "ม.ค.": "Jan",
@@ -2142,9 +2218,11 @@ PB.I18N_EN = {
 "ยังไม่มีไฟล์ที่อัปโหลด": "No files uploaded yet",
 "ยังไม่รู้จักคอลัมน์ — กดรันก่อน": "No columns known yet — run the program first",
 "ยังไม่ได้ fit ตัวค้นหา จึงยังไม่มีผล": "The search has not been fitted, so there are no results yet",
+"ยังไม่ได้ตั้งชื่อหมวด": "No labels yet",
 "ยังไม่ได้สร้างฟังก์ชัน {0}": "The function {0} has not been defined",
 "ยังไม่ได้อนุญาตให้หน้านี้ใช้ Claude จึงแปลด้วย Claude ไม่ได้ในตอนนี้": "This page has not been allowed to use Claude, so Claude translation is unavailable for now",
 "ยังไม่ได้เลือกคอลัมน์ในบล็อกนี้": "No column has been chosen in this block",
+"ยังไม่ได้เลือกรูป": "No picture chosen",
 "ยังไม่ได้เลือกแบบฝึกหัด": "No exercise chosen",
 "ยังไม่ได้เลือกไฟล์": "No file has been chosen",
 "ยังไม่ได้ใส่ค่าที่จะเปลี่ยนเป็นค่าว่าง": "No values to mark as missing were entered",
@@ -2191,6 +2269,10 @@ PB.I18N_EN = {
 "รีวิวสินค้าภาษาไทย": "Thai product reviews",
 "รีวิวสินค้าภาษาไทย 120 ข้อความ": "120 Thai product reviews",
 "รีวิวใหม่:": "New review:",
+"รูป": "picture",
+"รูปของฉัน": "my picture",
+"รูปจากเว็บอื่น: กด \"พิมพ์ลิงก์รูปเอง\" แล้ววางลิงก์ที่ลงท้ายด้วย .jpg หรือ .png": "A picture from another website: press \"Type a link\" and paste a link ending in .jpg or .png",
+"รูปตัวอย่าง (Hugging Face) และรูปของฉัน": "Sample pictures (Hugging Face) and my pictures",
 "รูปภาพ": "Images",
 "รูปร่างของกล่องเหมือนเดิม เปลี่ยนแค่สเกลของแกน": "The boxes keep their shape; only the axis scale changes",
 "รูปแบบ JSON ไม่รองรับ (ต้องเป็นลิสต์ของออบเจกต์)": "Unsupported JSON layout (it must be a list of objects)",
@@ -2300,6 +2382,7 @@ PB.I18N_EN = {
 "วาด `passengers`, `ma12` และ `ewm` บนกราฟเดียวกัน": "Draw `passengers`, `ma12` and `ewm` on the same chart",
 "วาด confusion matrix": "Draw the confusion matrix",
 "วาด countplot ของ cluster แยกสีตาม species": "Draw a countplot of cluster colored by species",
+"วาดกรอบและชื่อของวัตถุที่หาเจอทับบนรูป ใช้ตารางจากบล็อก \"หาวัตถุในภาพ\" detect_objects(…)": "Draw the box and name of every object found on the picture; uses the table from the \"Find objects\" block detect_objects(…)",
 "วาดกราฟกล่องก่อนและหลังปรับสเกล": "Draw box plots before and after scaling",
 "วาดกราฟกล่องหลังปรับสเกล (รวมเป็น 2 กราฟ)": "Draw a box plot after scaling (2 charts in total)",
 "วาดกราฟของ `scores` หลังลูปจบ": "Plot `scores` after the loop ends",
@@ -2323,6 +2406,7 @@ PB.I18N_EN = {
 "สถิติ ค่าว่าง การกระจาย และความสัมพันธ์": "Statistics, missing values, distributions and correlations",
 "สถิติสรุปของคอลัมน์ตัวเลข (count, mean, std, min, ควอร์ไทล์, max)": "Summary statistics of the numeric columns (count, mean, std, min, quartiles, max)",
 "สถิติและกราฟ": "Statistics and charts",
+"สนามบิน": "an airport",
 "สมาชิกร้านกาแฟ (ข้อมูลสกปรก)": "Coffee shop members (dirty data)",
 "สมาชิกลำดับที่ {0} ในลิสต์": "Item {0} of the list",
 "สมาชิกในลิสต์": "A list item",
@@ -2368,14 +2452,17 @@ PB.I18N_EN = {
 "สำเร็จ{0}": "Succeeded{0}",
 "สิ่งที่ต้องทำให้ได้": "Goals",
 "สิ่งที่พบในข้อมูลและวิธีแก้": "What was found in the data and how to fix it",
+"สุนัขคอร์กี": "a corgi",
 "สุ่ม {0} แถวไม่ได้ เพราะมีเพียง {1} แถว": "Cannot sample {0} rows: there are only {1}",
 "สุ่มจำนวนเต็ม %1 ถึง %2": "random integer from %1 to %2",
 "สุ่มตัวอย่างข้อมูลด้วย df.sample() ก่อน": "Take a random sample with df.sample() first",
 "สุ่มทศนิยม 0–1": "random fraction 0–1",
 "สุ่มสมาชิก": "random item",
+"สูง (พิกเซล)": "height (pixels)",
 "สูงสุด*": "max*",
 "สูตรปรับสเกล": "scaling formula",
 "สเปกรถยนต์ 398 รุ่นกับระยะทางต่อแกลลอน (mpg) มีค่าว่างใน horsepower": "Specifications of 398 car models and their miles per gallon (mpg); horsepower has missing values",
+"ส่งคำถาม (prompt) ให้ LLM แล้วได้คำตอบเป็นข้อความ · system = คำสั่งกำกับวิธีตอบ (ปล่อยว่างได้) · max_new_tokens = ความยาวคำตอบสูงสุด 1 โทเคนประมาณ 1 คำ หรือส่วนของคำ · ถามซ้ำได้คำตอบเดิม เพราะโมเดลเลือกคำที่น่าจะเป็นที่สุดทุกครั้ง · LLM ตอบผิดได้ ควรตรวจคำตอบเสมอ": "Send a question (prompt) to an LLM and get the answer as text · system = how it should answer (may be empty) · max_new_tokens = the longest answer; a token is about a word or part of a word · the same question gives the same answer, because the model always picks the most likely word · LLMs can be wrong: always check the answer",
 "ส่งค่า:": "with:",
 "ส่งออกผลลัพธ์เป็น PDF": "Export results as PDF",
 "ส่งออกรายงาน HTML": "Export HTML report",
@@ -2383,6 +2470,7 @@ PB.I18N_EN = {
 "ส่วนประกอบของอนุกรมเวลา": "time-series parts",
 "ส่วนเบี่ยงเบนมาตรฐาน": "standard deviation",
 "ส่วนเบี่ยงเบนมาตรฐาน:": "Standard deviation:",
+"หน่วยความจำไม่พอสำหรับโมเดล {0}": "Not enough memory for the {0} model",
 "หน่วยอักษร TCC": "TCC clusters",
 "หน้า {0} / {1}": "Page {0} / {1}",
 "หน้านี้ไม่ได้เปิดให้ใช้ Claude": "This page does not offer Claude",
@@ -2440,6 +2528,8 @@ PB.I18N_EN = {
 "หารด้วยศูนย์ไม่ได้": "Division by zero",
 "หารากที่สองของจำนวนติดลบไม่ได้": "A negative number has no square root",
 "หารเอาเศษด้วยศูนย์ไม่ได้": "Modulo by zero",
+"หาวัตถุในภาพ": "Find objects",
+"หาวัตถุในภาพ: ชนิดและกรอบของทุกวัตถุ": "Find objects: the kind and box of every object",
 "หาสมการเส้นตรงที่ใกล้ข้อมูลที่สุด เร็ว อธิบายได้ด้วยค่าสัมประสิทธิ์ (coef_)": "Finds the straight line closest to the data; fast and explained by its coefficients (coef_)",
 "หาเส้นแนวโน้มของผู้โดยสาร: สร้างลำดับเวลา `t` = 0, 1, 2, … ใช้ `X = df[[\"t\"]]` ฝึก `LinearRegression` เก็บค่าที่ทายในคอลัมน์ `trend` แสดงความชัน `model.coef_` แล้ววาด `passengers` กับ `trend` บนกราฟเดียวกัน": "Find the trend line of the passengers: create the time index `t` = 0, 1, 2, …, use `X = df[[\"t\"]]`, train a `LinearRegression`, store its predictions in the column `trend`, print the slope `model.coef_`, then draw `passengers` and `trend` on the same chart",
 "หาแถวที่แปลกไปจากส่วนใหญ่": "Find rows that differ from most of the others",
@@ -2459,6 +2549,8 @@ PB.I18N_EN = {
 "อัตรารอดชีวิต:": "Survival rate:",
 "อัตราสิ้นเปลืองน้ำมัน": "Fuel economy",
 "อัตโนมัติ": "Automatic",
+"อัปโหลด {0} แล้ว": "Uploaded {0}",
+"อัปโหลดรูปของฉัน (.jpg .png .webp)": "Upload my picture (.jpg .png .webp)",
 "อัปโหลดไฟล์": "Upload file",
 "อัปโหลดไฟล์ CSV หรือ Excel ของคุณ หรือเลือกชุดข้อมูลตัวอย่าง": "Upload your own CSV or Excel file, or pick a sample dataset",
 "อัปโหลดไฟล์นี้อีกครั้งด้วยปุ่ม \"ข้อมูลของฉัน\"": "Upload this file again with the \"My data\" button",
@@ -2477,6 +2569,7 @@ PB.I18N_EN = {
 "อ่านตัวเลขลายมือ": "Read handwritten digits",
 "อ่านผลจาก GridSearchCV หลัง fit แล้ว": "Read the results of a GridSearchCV after fitting it",
 "อ่านผลด้วย Confusion Matrix": "Read the results with a confusion matrix",
+"อ่านรูปไม่สำเร็จ: ": "Could not read the picture: ",
 "อ่านวันที่เริ่มต้น '{0}' ไม่ได้": "Cannot read the start date '{0}'",
 "อ่านวันที่ไม่ได้ {0} ค่า (กลายเป็น NaT) เช่น {1}": "{0} dates could not be read (now NaT), such as {1}",
 "อ่านไฟล์ CSV / Excel / JSON ที่อัปโหลดเป็น DataFrame": "Read an uploaded CSV / Excel / JSON file as a DataFrame",
@@ -2491,7 +2584,9 @@ PB.I18N_EN = {
 "เกิดข้อผิดพลาดภายในแอป": "An internal app error occurred",
 "เก็บช่วงท้ายไว้ทดสอบ": "Hold out the latest part",
 "เก็บบล็อกไว้เปิดภายหลัง": "Keep the blocks to open later",
+"เก็บรูปจากบล็อก \"รูปภาพ\" load_image(…) ไว้ในตัวแปร {0} ก่อน": "First store a picture from the \"Picture\" block load_image(…) in {0}",
 "เก็บเฉพาะคอลัมน์ที่มีสัดส่วนค่าว่างไม่เกินค่าที่กำหนด (0.5 = ว่างไม่เกินครึ่ง) คอลัมน์ที่ว่างเกือบทั้งหมดเติมค่าไปก็ไม่ได้ข้อมูลจริง": "Keep only the columns whose share of missing values is at most the given value (0.5 = at most half empty); filling an almost empty column does not create real information",
+"เก็บโมเดลจากบล็อก \"โหลดโมเดล AI\" pipeline(\"{0}\", …) ไว้ในตัวแปร {1} ก่อน": "First store a model from the \"Load AI model\" block pipeline(\"{0}\", …) in {1}",
 "เก็บไปป์ไลน์ไว้ในตัวแปรชื่อ `model` (ไม่ใช่ `raw`)": "Store the pipeline in the variable `model` (not `raw`)",
 "เก็บไว้": "Keep",
 "เขียนสูตรเอง (pandas / numpy)": "Write the formula yourself (pandas / numpy)",
@@ -2509,6 +2604,7 @@ PB.I18N_EN = {
 "เตรียมข้อมูล: X = ขนาดกลีบ, y = สายพันธุ์": "Prepare the data: X = petal and sepal sizes, y = species",
 "เตรียมข้อมูลและฝึกโมเดลไว้แล้ว": "The data is prepared and the model trained",
 "เตรียมข้อมูลและแบ่งชุดฝึก/ทดสอบไว้แล้ว": "The data is prepared and split into train/test",
+"เตรียมโมเดล {0}…": "Preparing the {0} model…",
 "เติม {0}{1}": "fill {0}{1}",
 "เติมค่า": "Fill",
 "เติมค่าว่าง": "fill missing",
@@ -2544,6 +2640,7 @@ PB.I18N_EN = {
 "เปิดการทำงานบล็อก": "Enable block",
 "เปิดงานที่ทำค้างไว้ในข้อนี้ (กด \"เริ่มใหม่\" ถ้าต้องการเริ่มจากต้น)": "Your unfinished work on this exercise is open (press \"Restart\" to start over)",
 "เปิดรายการแบบฝึกหัดแล้วเลือกข้อที่ต้องการ": "Open the exercise list and choose one",
+"เปิดรูปภาพจากลิงก์หรือจากไฟล์ที่อัปโหลด ได้รูปแบบ PIL (RGB) ที่โมเดลภาพใช้ได้ · รูปตัวอย่างอยู่ที่ Hugging Face · ใน Colab ให้อัปโหลดรูปของคุณที่แถบ Files ก่อนรัน": "Open a picture from a link or an uploaded file as a PIL image (RGB) the image models read · the sample pictures are on Hugging Face · in Colab, upload your own picture in the Files panel before running",
 "เปิดโครงงาน": "Open project",
 "เปิดโครงงานล่าสุดแล้ว โครงงานนี้อ่านไฟล์ {0} ซึ่งต้องอัปโหลดใหม่ทุกครั้งที่เปิดหน้า (ไฟล์อยู่ในเครื่องคุณเท่านั้น) กด \"ข้อมูลของฉัน\" เพื่ออัปโหลด แล้วกด ▶ รัน": "Your last project is open. It reads the file {0}, which must be uploaded again each time the page opens (files stay on your device). Press \"My data\" to upload it, then press ▶ Run",
 "เปิดโครงงานแล้ว": "Project opened",
@@ -2590,6 +2687,7 @@ PB.I18N_EN = {
 "เลือกฟีเจอร์อัตโนมัติ": "automatic feature selection",
 "เลือกฟีเจอร์อัตโนมัติ (SelectKBest) · ให้คะแนนจากชุดฝึกเท่านั้น": "Automatic feature selection (SelectKBest) · score on the training set only",
 "เลือกรูปแบบแล้วกด \"แปล\" Claude จะอ่านโค้ด Python ของบล็อกทั้งหมดแล้วแปลให้": "Choose a format and press \"Translate\"; Claude reads the Python code of all the blocks and translates it",
+"เลือกรูป…": "Choose a picture…",
 "เลือกหลายคอลัมน์ ได้ผลเป็น DataFrame": "Select several columns; the result is a DataFrame",
 "เลือกเฉพาะแถวที่ตรงเงื่อนไข เช่น df[df[\"age\"] > 30]": "Keep only the rows that meet a condition, e.g. df[df[\"age\"] > 30]",
 "เลือกโครงงาน แล้วแอปจะต่อบล็อกทั้งโปรแกรมและรันให้ทันที จากนั้นแก้บล็อกต่อได้ตามต้องการ": "Pick a project and the app builds the whole program and runs it. Then change any block you like.",
@@ -2597,8 +2695,13 @@ PB.I18N_EN = {
 "เลือกโมเดล (เลือกหลายตัว = เปรียบเทียบผล)": "Choose models (several = compare them)",
 "เลือกไฟล์": "Choose file",
 "เลือกไฟล์…": "choose a file…",
+"เล็กและเร็ว ตอบภาษาอังกฤษ": "small and fast, answers in English",
+"เล็กและเร็ว รู้จักของ 1,000 ชนิด": "small and fast, knows 1,000 kinds of things",
+"เล็กและเร็ว หาวัตถุ 80 ชนิด": "small and fast, finds 80 kinds of objects",
+"เล่าเรื่องน่ารู้ 3 ข้อเกี่ยวกับ ": "Tell me 3 interesting facts about ",
 "เศษของ %1 % %2": "remainder of %1 % %2",
 "เสร็จ": "Done",
+"เสือโคร่ง": "a tiger",
 "เส้นทึบ = ข้อมูลจริง, เส้นประ = ค่าพยากรณ์ช่วงถัดไป": "solid line = actual data, dashed line = forecast of the next periods",
 "เส้นแนวโน้ม · ค่าเฉลี่ยเคลื่อนที่ · แยกฤดูกาล": "trend line · moving average · seasonal decomposition",
 "เส้นแนวโน้ม ค่าเฉลี่ยเคลื่อนที่ แยกฤดูกาล · อนุกรมเวลา": "Trend line, moving average, seasonal decomposition · time series",
@@ -2641,6 +2744,7 @@ PB.I18N_EN = {
 "แนวโน้มเปลี่ยนต่อช่วงเวลา (coef_):": "Trend change per period (coef_):",
 "แนวโน้มและฤดูกาลของผู้โดยสาร": "Passenger trend and seasonality",
 "แนะนำ": "Recommended",
+"แนะนำวิธีเริ่มเรียน Python 3 ข้อ": "Give 3 tips for starting to learn Python",
 "แบบฝึกหัด": "Exercises",
 "แบบฝึกหัด: ต่อบล็อกตามโจทย์": "Exercises: build blocks for a task",
 "แบบฝึกหัดข้อ {0}: {1}": "Exercise {0}: {1}",
@@ -2685,6 +2789,9 @@ PB.I18N_EN = {
 "แปลไม่สำเร็จ กด \"แปล\" เพื่อลองอีกครั้ง": "Translation failed; press \"Translate\" to try again",
 "แผนที่ความร้อน": "heatmap",
 "แผนที่ความร้อนต้องใช้ตาราง 2 มิติ เช่น df.corr() หรือ confusion_matrix": "A heatmap needs a 2-D table such as df.corr() or confusion_matrix",
+"แมว 2 ตัวบนโซฟา": "two cats on a sofa",
+"แม่นกว่า รู้จักของ 1,000 ชนิด": "more accurate, knows 1,000 kinds of things",
+"แม่นกว่า หาวัตถุ 80 ชนิด": "more accurate, finds 80 kinds of objects",
 "แยก `passengers` เป็นแนวโน้ม ฤดูกาล และส่วนที่เหลือด้วย `decompose(…, period=12, model=\"multiplicative\")` เก็บใน `parts` วาดกราฟส่วนประกอบ แล้วหาค่าฤดูกาลเฉลี่ยของแต่ละเดือน: เพิ่มคอลัมน์ `month` = `df[\"date\"].dt.month` ในตาราง `parts` แล้วแสดง `parts.groupby(\"month\")[\"seasonal\"].mean()`": "Split `passengers` into trend, season and residual with `decompose(…, period=12, model=\"multiplicative\")`, store it in `parts`, draw the components, then find the mean seasonal value of each month: add a column `month` = `df[\"date\"].dt.month` to `parts` and print `parts.groupby(\"month\")[\"seasonal\"].mean()`",
 "แยกข้อความเป็นลิสต์": "split text into a list",
 "แยกฟีเจอร์ X และเป้าหมาย y": "Separate the features X and the target y",
@@ -2724,6 +2831,9 @@ PB.I18N_EN = {
 "แสดงผลรวม 385": "Show the sum 385",
 "แสดงภาพพิกเซล": "show pixel images",
 "แสดงยอดขายรวมด้วย `print`": "Show the total sales with `print`",
+"แสดงรูป": "Show picture",
+"แสดงรูปพร้อมกรอบวัตถุ": "Show picture with object boxes",
+"แสดงรูปภาพในหน้าผลลัพธ์ (ใน Python ใช้ plt.imshow ของ matplotlib)": "Show the picture in the results (in Python: matplotlib's plt.imshow)",
 "แสดงสถิติหลังปรับสเกลด้วย `df.describe()`": "Show the statistics after scaling with `df.describe()`",
 "แสดงส่วนเบี่ยงเบนมาตรฐานของ `scores`": "Show the standard deviation of `scores`",
 "แสดงอัตราการรอดชีวิตของกลุ่มนี้": "Show the survival rate of this group",
@@ -2734,6 +2844,7 @@ PB.I18N_EN = {
 "โครงข่ายประสาทสำหรับพยากรณ์ตัวเลข ต้องปรับสเกล ใช้เวลาฝึก": "A neural network for predicting numbers; needs scaling and takes time to train",
 "โครงข่ายประสาทเทียม (MLP)": "neural network (MLP)",
 "โครงงานตัวอย่าง": "Sample projects",
+"โครงงานนี้ดาวน์โหลดโมเดลจาก Hugging Face ประมาณ {0} MB ในการรันครั้งแรก (ครั้งต่อไปเปิดจากแคชของเบราว์เซอร์) · กด ▶ รัน เมื่อพร้อม": "This project downloads about {0} MB of models from Hugging Face on its first run (later runs use the browser's cache) · press ▶ Run when ready",
 "โครงสร้างตาราง: ชื่อคอลัมน์ จำนวนค่าที่ไม่ว่าง และชนิดข้อมูล": "Table structure: column names, non-null counts and data types",
 "โค้ด Python": "Python code",
 "โจทย์": "Task",
@@ -2742,6 +2853,7 @@ PB.I18N_EN = {
 "โปรแกรมยาวเกินไปสำหรับการแปลครั้งเดียว ลองแบ่งบล็อกเป็นส่วนย่อย": "The program is too long to translate at once; try splitting the blocks into parts",
 "โปรแกรมหยุดเพราะเกิดข้อผิดพลาด: ": "The program stopped with an error: ",
 "โมเดล": "Models",
+"โมเดล AI ทำงานไม่สำเร็จ": "The AI model could not run",
 "โมเดล {0} ยังไม่ได้ฝึก (fit) จึงเรียก {1}() ไม่ได้": "The {0} model has not been trained (fit) yet, so {1}() cannot be called",
 "โมเดล {0} ไม่มีพารามิเตอร์ \"{1}\" (หรือยังไม่รองรับในเบราว์เซอร์)": "The {0} model has no parameter \"{1}\" (or it is not supported in the browser yet)",
 "โมเดลจำแนกประเภท": "Classification models",
@@ -2755,6 +2867,7 @@ PB.I18N_EN = {
 "โมเดลแนวโน้ม + ฤดูกาลฝึกด้วยข้อมูลทั้งหมดแล้ว ให้สร้างตาราง `future` ของ 12 เดือนถัดไปด้วย `make_future` ทำ `X_future` ให้มีคอลัมน์ชุดเดียวกับ X (เลือก t, month → get_dummies → reindex) ทาย `forecast` แล้วแสดงผลและวาดกราฟพยากรณ์": "The trend + season model is trained on all the data. Create the table `future` of the next 12 months with `make_future`, give `X_future` the same columns as X (select t, month → get_dummies → reindex), predict `forecast`, then print it and draw the forecast chart",
 "โมเดลแรก: จำแนกพันธุ์ไอริส": "First model: classify iris species",
 "โหลด & สำรวจ": "Load & explore",
+"โหลด LLM (ไฟล์ 140–620 MB ดาวน์โหลดครั้งแรกครั้งเดียว)": "Load an LLM (140–620 MB, downloaded once)",
 "โหลดข้อมูล": "Load data",
 "โหลดข้อมูลเป็น DataFrame (pandas)": "Load data as a DataFrame (pandas)",
 "โหลดข้อมูลและสำรวจตาราง": "Load data and explore the table",
@@ -2762,6 +2875,11 @@ PB.I18N_EN = {
 "โหลดชุดข้อมูลดอกไอริส (`iris`) เก็บในตัวแปร `df` แล้วแสดง 5 แถวแรก และขนาดของตาราง (จำนวนแถว, จำนวนคอลัมน์)": "Load the iris dataset (`iris`) into the variable `df`, then show the first 5 rows and the size of the table (rows, columns)",
 "โหลดชุดข้อมูลตัวอย่างเป็นตาราง DataFrame (ในโค้ด Python ใช้ pd.read_csv หรือ load_digits)": "Load a sample dataset as a DataFrame (the Python code uses pd.read_csv or load_digits)",
 "โหลดตัวอ่าน Excel ไม่สำเร็จ": "Could not load the Excel reader",
+"โหลดรูป {0} ไม่ได้": "Could not open the picture {0}",
+"โหลดโมเดล AI": "Load AI model",
+"โหลดโมเดล AI ที่ฝึกมาแล้วจาก Hugging Face ด้วย pipeline ของไลบรารี transformers: เลือกโมเดลแล้วงาน (task) จะเปลี่ยนตาม · ครั้งแรกต้องดาวน์โหลดไฟล์โมเดล (ขนาดอยู่ในเมนู) จากนั้นเบราว์เซอร์เก็บไว้ในแคช · ในเบราว์เซอร์ใช้โมเดลเดียวกันในรูปแบบ ONNX ผ่าน Transformers.js": "Load a pretrained AI model from Hugging Face with the pipeline of the transformers library: pick a model and the task follows · the model files are downloaded the first time (sizes in the menu), then the browser keeps them in its cache · in the browser the same model runs in ONNX form with Transformers.js",
+"โหลดโมเดล {0} แล้ว · ในเบราว์เซอร์ใช้ {1} (ONNX) บน {2} · {3} วินาที · ครั้งต่อไปเปิดจากแคชของเบราว์เซอร์": "Loaded the model {0} · in the browser: {1} (ONNX) on {2} · {3} s · next time it opens from the browser's cache",
+"โหลดไลบรารี Transformers.js ไม่ได้ บล็อก AI สำเร็จรูปต้องต่ออินเทอร์เน็ต": "Could not load the Transformers.js library; the ready-made AI blocks need the internet",
 "ใครรอดจากไททานิก": "Who survived the Titanic",
 "ใช้ ": "Use ",
 "ใช้ \"MS\" (รายเดือน), \"D\" (รายวัน), \"W\" (รายสัปดาห์), \"QS\" (รายไตรมาส) หรือ \"YS\" (รายปี)": "Use \"MS\" (monthly), \"D\" (daily), \"W\" (weekly), \"QS\" (quarterly) or \"YS\" (yearly)",
@@ -2797,6 +2915,7 @@ PB.I18N_EN = {
 "ใช้งานโมเดล": "Use the model",
 "ใช้ชีตแรก \"{0}\" จากทั้งหมด {1} ชีต": "Using the first sheet \"{0}\" of {1}",
 "ใช้ตาราง {0} ที่โหลดไว้ให้แล้ว": "Using the loaded table {0}",
+"ใช้ตารางที่ได้จากบล็อก \"หาวัตถุในภาพ\" detect_objects(…)": "Use the table from the \"Find objects\" block detect_objects(…)",
 "ใช้ตารางที่ได้จากบล็อก แยกแนวโน้มและฤดูกาล decompose(…)": "Use the table from the decompose(…) block",
 "ใช้ทฤษฎีความน่าจะเป็นของเบย์ ฝึกเร็วมาก ใช้ได้ดีแม้ข้อมูลน้อย": "Uses Bayes' theorem; very fast to train and works even with little data",
 "ใช้บล็อก \"ต่อข้อความ\" หรือแปลงด้วย str()": "Use a \"join text\" block or convert with str()",
@@ -2826,6 +2945,7 @@ PB.I18N_EN = {
 "ในบล็อกสร้างคอลัมน์วันที่ เปลี่ยน freq จาก \"D\" (รายวัน) เป็น \"MS\" (ต้นเดือน)": "In the create a date column block, change freq from \"D\" (daily) to \"MS\" (month start)",
 "ในบล็อกเติมค่าว่าง เลือกวิธี median()": "In the fill missing block, choose median()",
 "ในลิสต์": "in list",
+"ในเบราว์เซอร์เก็บ LLM ได้ครั้งละ 2 ตัว: โหลดโมเดลนี้ใหม่ก่อนถาม": "The browser keeps two LLMs at a time: load this model again before asking it",
 "ใส่ค่าของแถวใหม่ในรูป dictionary ของ Python ชื่อคอลัมน์ต้องตรงกับตอนฝึก": "Enter the new row as a Python dictionary; the column names must match those used for training",
 "ใส่ตารางหลายคอลัมน์ลงในคอลัมน์เดียวไม่ได้": "A table with several columns cannot go into one column",
 "ใส่บล็อกโมเดล หรือตัวแปรที่เก็บโมเดลไว้": "Plug in a model block or a variable that holds a model",
@@ -2838,6 +2958,8 @@ PB.I18N_EN = {
 "ให้ตารางข้อมูลใหม่มีคอลัมน์ชุดเดียวกับ X ที่ใช้ฝึก เรียงลำดับเดียวกัน: คอลัมน์ที่ขาด (เช่น 0/1 ของเดือนที่ไม่มีในข้อมูลใหม่) เติม 0 และคอลัมน์ที่เกินถูกตัดออก": "Gives new data exactly the columns of the training X, in the same order: a missing column (e.g. the 0/1 column of a month the new data lacks) is filled with 0 and extra columns are dropped",
 "ให้อยู่ช่วง -1 ถึง 1 โดยหารด้วยค่าสัมบูรณ์มากสุด": "to the range -1 to 1 by dividing by the largest absolute value",
 "ให้อยู่ช่วง 0–1 (Min-Max)": "to the range 0–1 (Min-Max)",
+"ให้โมเดลจำแนกภาพบอกว่ารูปคืออะไร ได้ตาราง top_k แถว: label = ชื่อของในรูป (ภาษาอังกฤษ ตามชุดข้อมูล ImageNet) · score = ความมั่นใจ 0–1 เรียงจากมากไปน้อย": "Ask an image-classification model what the picture shows: a table of top_k rows · label = the name of the thing (English, from the ImageNet dataset) · score = confidence 0–1, highest first",
+"ให้โมเดลหาวัตถุ (คน รถ สัตว์ ของใช้ 80 ชนิดของชุดข้อมูล COCO) ได้ตาราง 1 แถวต่อ 1 วัตถุ: ชนิด ความมั่นใจ และกรอบเป็นพิกเซล · threshold = ความมั่นใจขั้นต่ำ ยิ่งต่ำยิ่งเจอมากแต่ผิดมากขึ้น": "Ask a model to find objects (people, vehicles, animals, everyday things: the 80 kinds of the COCO dataset): one row per object with its kind, confidence and box in pixels · threshold = the lowest confidence kept; lower finds more but makes more mistakes",
 "ให้โมเดลเรียนรู้ความสัมพันธ์ระหว่างฟีเจอร์ X กับคำตอบ y": "Let the model learn the relationship between the features X and the answers y",
 "ได้": "then",
 "ได้ตาราง 4 คอลัมน์: observed (ข้อมูลจริง) · trend (แนวโน้ม = ค่าเฉลี่ยเคลื่อนที่กึ่งกลาง) · seasonal (ฤดูกาลที่ซ้ำทุก period ช่วง) · resid (ส่วนที่เหลือ) · additive: ข้อมูล = แนวโน้ม + ฤดูกาล + ส่วนที่เหลือ · multiplicative: ข้อมูล = แนวโน้ม × ฤดูกาล × ส่วนที่เหลือ (เช่น 1.2 = สูงกว่าแนวโน้ม 20%) ใช้เมื่อฤดูกาลแกว่งกว้างขึ้นตามแนวโน้ม": "A table of 4 columns: observed (the data) · trend (the centered moving average) · seasonal (the pattern repeating every period) · resid (what is left) · additive: data = trend + season + residual · multiplicative: data = trend × season × residual (e.g. 1.2 = 20% above the trend), for seasonal swings that widen with the trend",
@@ -2878,6 +3000,7 @@ PB.I18N_EN = {
 "ไม่พบค่าผิดปกติตามกฎ IQR": "no outliers by the IQR rule",
 "ไม่พบบล็อกในไฟล์": "No blocks found in the file",
 "ไม่พบปัญหาที่ต้องแก้: ไม่มีค่าว่าง ข้อความแทนค่าว่าง แถวซ้ำ หรือตัวเลขที่เก็บเป็นข้อความ ข้ามไปปรับสเกลได้เลย": "No problems to fix: no missing values, placeholder text, duplicates or numbers stored as text; go straight to scaling",
+"ไม่พบรูป {0} ในหน้านี้": "The picture {0} is not in this page",
 "ไม่พบสิ่งที่ต้องแก้ตามตัวเลือกที่เลือกไว้ ข้อมูลนี้พร้อมใช้งาน": "Nothing to fix with the chosen options; the data is ready to use",
 "ไม่พบไฟล์ {0} ในเครื่องนี้": "The file {0} is not on this device",
 "ไม่มี": "None",
@@ -7653,6 +7776,7 @@ PB.RAW.digits = {"pixels": "AAFNJBAAAANPKPFAADPCALIAAEMAAIIAAFIAAJIAAELABMHAACOF
     metric: { colour: '#B04A2F', th: TR('วัดผล') },
     viz: { colour: '#7A5C1F', th: TR('กราฟ') },
     pybasic: { colour: '#546273', th: TR('Python พื้นฐาน') },
+    ai: { colour: '#C2410C', th: TR('AI สำเร็จรูป') },
   };
 
   /* ---------------- Python string / value literals ---------------- */
@@ -7872,6 +7996,7 @@ PB.RAW.digits = {"pixels": "AAFNJBAAAANPKPFAADPCALIAAEMAAIIAAFIAAJIAAELABMHAACOF
     return openEditor.call(this, e, quiet);
   };
   BK.valueSlot = valueSlot;
+  BK.buildPicker = buildPicker;
 
   Blockly.fieldRegistry.register('field_pbcol', FieldColumn);
   Blockly.fieldRegistry.register('field_pbvar', FieldPbVar);
@@ -7886,7 +8011,8 @@ PB.RAW.digits = {"pixels": "AAFNJBAAAANPKPFAADPCALIAAEMAAIIAAFIAAJIAAELABMHAACOF
   };
 
   /* ---------------- DSL ---------------- */
-  /* f specs: {t:'var',def} {t:'num',def,min,max,prec} {t:'dd',opts} {t:'text',def} {t:'col',of} {t:'cols',of} {t:'file'} {t:'in'} */
+  /* f specs: {t:'var',def} {t:'num',def,min,max,prec} {t:'dd',opts} {t:'text',def} {t:'col',of} {t:'cols',of} {t:'file'} {t:'in'}
+     {t:'field',json} any registered field type, e.g. the AI model menu and the picture picker of src/blocks/b_ai.js */
   function fieldJson(name, s) {
     switch (s.t) {
       case 'var': return { type: 'field_pbvar', name, variable: s.def, tables: s.def === 'df' };
@@ -7899,6 +8025,7 @@ PB.RAW.digits = {"pixels": "AAFNJBAAAANPKPFAADPCALIAAEMAAIIAAFIAAJIAAELABMHAACOF
       case 'in': return { type: 'input_value', name, check: s.check || null };
       case 'stmt': return { type: 'input_statement', name };
       case 'label': return { type: 'field_label_serializable', name, text: s.def || '', class: 'pb-py' };
+      case 'field': return Object.assign({}, s.json, { name });
       default: throw new Error('field type ' + s.t);
     }
   }
@@ -10242,6 +10369,435 @@ def thai_tokenize_nostop(text):
   BK.TS_PY = { decompose: DECOMP_PY, plot_decompose: PLOT_DEC_PY, make_future: FUTURE_PY, seasonal_naive: NAIVE_PY };
 })();
 
+/* ---- blocks/b_ai.js ---- */
+/* ThaiPyBlocks (version 3.11): ready-made AI models — load an image AI model or an LLM from Hugging Face with
+   pipeline(), load a picture, classify it, sort it into labels of your own (zero-shot), find the objects in it and
+   draw their boxes, and ask an LLM a question.
+   Python: the blocks write the code of the transformers library (pipeline, load_image) that runs in Colab or
+   Jupyter; the helpers detect_objects, show_image and ask_llm are written into the program like decompose.
+   Browser: the same pipelines run with Transformers.js, loaded from the CDN by the first AI block of a run, on the
+   ONNX copy of each model. The model files are downloaded from Hugging Face once and kept in the browser's cache;
+   a model loaded once stays in memory until the page is closed, so running the program again is quick.
+   Loading and running a model takes time, so these blocks yield {wait} to the run loop of src/ui/app_core.js,
+   which awaits the job (the stop button ends the wait). Quiet runs (the value pickers) do not run AI blocks. */
+(function () {
+  const BK = PB.blocks, def = BK.def, Py = PB.py, T = BK.T;
+  const PD = 'import pandas as pd', PLT = 'import matplotlib.pyplot as plt';
+  const AI = (PB.ai = PB.ai || {});
+
+  /* ---------------- the models ----------------
+     id = the Hugging Face model in the Python code · web = its ONNX copy for Transformers.js (same weights)
+     mb = download size in the browser (8-bit) · gpu = size of the 4-bit copy used on WebGPU (LLMs) */
+  AI.TJS_VERSION = '4.3.2';
+  AI.url = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@' + AI.TJS_VERSION;
+  const TASKS = {
+    'image-classification': { th: TR('จำแนกภาพ'), en: 'image classification', cls: 'ImageClassificationPipeline', mod: 'image_classification' },
+    'object-detection': { th: TR('หาวัตถุในภาพ'), en: 'object detection', cls: 'ObjectDetectionPipeline', mod: 'object_detection' },
+    'zero-shot-image-classification': { th: TR('จำแนกภาพตามหมวดที่ตั้งเอง'), en: 'zero-shot image classification', cls: 'ZeroShotImageClassificationPipeline', mod: 'zero_shot_image_classification' },
+    'text-generation': { th: TR('LLM ตอบคำถาม'), en: 'text generation (LLM)', cls: 'TextGenerationPipeline', mod: 'text_generation' },
+  };
+  const MODELS = [
+    { id: 'google/mobilenet_v2_1.0_224', task: 'image-classification', web: 'onnx-community/mobilenet_v2_1.0_224', mb: 4, name: 'MobileNetV2', note: TR('เล็กและเร็ว รู้จักของ 1,000 ชนิด') },
+    { id: 'google/vit-base-patch16-224', task: 'image-classification', web: 'Xenova/vit-base-patch16-224', mb: 88, name: 'ViT-Base', note: TR('แม่นกว่า รู้จักของ 1,000 ชนิด') },
+    { id: 'hustvl/yolos-tiny', task: 'object-detection', web: 'Xenova/yolos-tiny', mb: 10, name: 'YOLOS-tiny', note: TR('เล็กและเร็ว หาวัตถุ 80 ชนิด') },
+    { id: 'facebook/detr-resnet-50', task: 'object-detection', web: 'Xenova/detr-resnet-50', mb: 43, name: 'DETR-ResNet-50', note: TR('แม่นกว่า หาวัตถุ 80 ชนิด'), pip: 'timm' },
+    { id: 'openai/clip-vit-base-patch32', task: 'zero-shot-image-classification', web: 'Xenova/clip-vit-base-patch32', mb: 154, name: 'CLIP ViT-B/32', note: TR('จัดรูปเข้าหมวดที่ตั้งชื่อเอง (คำภาษาอังกฤษ)') },
+    { id: 'HuggingFaceTB/SmolLM2-135M-Instruct', task: 'text-generation', web: 'HuggingFaceTB/SmolLM2-135M-Instruct', mb: 137, gpu: 118, name: 'SmolLM2-135M', note: TR('เล็กและเร็ว ตอบภาษาอังกฤษ') },
+    { id: 'Qwen/Qwen2.5-0.5B-Instruct', task: 'text-generation', web: 'onnx-community/Qwen2.5-0.5B-Instruct', mb: 512, gpu: 483, name: 'Qwen2.5-0.5B', note: TR('ตอบภาษาไทยได้') },
+    { id: 'Qwen/Qwen3-0.6B', task: 'text-generation', web: 'onnx-community/Qwen3-0.6B-ONNX', mb: 618, gpu: 570, name: 'Qwen3-0.6B', note: TR('ภาษาไทยดีที่สุดในชุดนี้') },
+  ];
+  const MODEL = new Map(MODELS.map((m) => [m.id, m]));
+  const modelOf = (id) => MODEL.get(id) || MODELS[0];
+  const firstOf = (task) => MODELS.find((m) => m.task === task);
+  const sizeText = (m) => (m.gpu ? TR`ประมาณ ${m.mb} MB` : `${m.mb} MB`);
+  AI.TASKS = TASKS; AI.MODELS = MODELS; AI.modelOf = modelOf;
+
+  /* ---------------- sample pictures: the Transformers.js documentation images on Hugging Face ---------------- */
+  const IMG_BASE = 'https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/';
+  const IMAGES = [
+    { file: 'tiger.jpg', th: TR('เสือโคร่ง') },
+    { file: 'cats.jpg', th: TR('แมว 2 ตัวบนโซฟา') },
+    { file: 'corgi.jpg', th: TR('สุนัขคอร์กี') },
+    { file: 'butterfly.jpg', th: TR('ผีเสื้อ') },
+    { file: 'football-match.jpg', th: TR('การแข่งขันฟุตบอล') },
+    { file: 'city-streets.jpg', th: TR('ถนนในเมือง') },
+    { file: 'savanna.jpg', th: TR('ทุ่งหญ้าสะวันนา') },
+    { file: 'airport.jpg', th: TR('สนามบิน') },
+  ].map((x) => Object.assign(x, { url: IMG_BASE + x.file }));
+  AI.IMAGES = IMAGES; AI.IMG_BASE = IMG_BASE;
+  AI.uploads = AI.uploads || new Map();          /* pictures uploaded in this page: name → { url (blob:), bytes, type } */
+  const isUrl = (s) => /^(https?|data|blob):/i.test(String(s || ''));
+  /* the name shown on the block: the file name of a link, the name of an upload */
+  const shortName = (v) => {
+    v = String(v || '');
+    if (v.startsWith(IMG_BASE)) return '…/' + v.slice(IMG_BASE.length);
+    if (/^https?:/i.test(v)) { const p = v.split('?')[0].split('/').filter(Boolean); return p.length > 2 ? p[1] + '/…/' + p[p.length - 1] : v; }
+    return v;
+  };
+  AI.shortName = shortName;
+
+  /* ---------------- Python values the blocks hand around ---------------- */
+  class AIPipeline {
+    constructor(model, pipe, info) { this.model = model; this.pipe = pipe; this.device = info.device; this.dtype = info.dtype; }
+    pyType() { return TASKS[this.model.task].cls; }
+    __repr__() { const t = TASKS[this.model.task]; return `<transformers.pipelines.${t.mod}.${t.cls} object>`; }
+  }
+  /* a picture as load_image gives it: a PIL image in RGB; the pixels sit on a canvas the models read */
+  class AIImage {
+    constructor(src, name, canvas) { this.src = src; this.name = name; this.canvas = canvas; this.width = canvas.width; this.height = canvas.height; }
+    pyType() { return 'Image'; }
+    __repr__() { return `<PIL.Image.Image image mode=RGB size=${this.width}x${this.height}>`; }
+  }
+  PB.AIPipeline = AIPipeline; PB.AIImage = AIImage;
+
+  /* ---------------- the runtime ---------------- */
+  const progress = (text, frac) => { if (PB.onProgress) PB.onProgress(text, frac); };
+  const DONE = Symbol('ai-done');
+  /* one asynchronous step of an AI block: the run loop of the app awaits job() and sends the result back.
+     Other drivers of the interpreter (the quiet runs of the value pickers, tests) do not start the job. */
+  const runErr = (e) => (e instanceof PB.PyError ? e : PB.err('RuntimeError', String((e && e.message) || e), TR('โมเดล AI ทำงานไม่สำเร็จ'), TR('กด ▶ รัน อีกครั้ง ถ้ายังไม่ได้ให้เลือกโมเดลที่เล็กกว่า หรือปิดแท็บอื่นแล้วโหลดหน้าใหม่')));
+  function* wait(job, text) {
+    const r = yield { wait: () => Promise.resolve().then(job).then((value) => ({ [DONE]: true, value }), (e) => { throw runErr(e); }), progress: text };
+    if (!r || !r[DONE]) throw PB.err('RuntimeError', 'AI blocks run only when the program is run', TR('บล็อก AI สำเร็จรูปทำงานเมื่อกด ▶ รัน เท่านั้น'), TR('กด ▶ รัน เพื่อโหลดโมเดลและให้โมเดลทำงาน'));
+    return r.value;
+  }
+  AI.wait = wait;
+
+  /* Transformers.js: an ES module from the CDN, imported once per page */
+  function transformers() {
+    if (!AI.lib) {
+      AI.lib = import(AI.url).catch((e) => {
+        AI.lib = null;
+        throw PB.err('ConnectionError', `Failed to load Transformers.js from ${AI.url} (${(e && e.message) || e})`, TR('โหลดไลบรารี Transformers.js ไม่ได้ บล็อก AI สำเร็จรูปต้องต่ออินเทอร์เน็ต'), TR('ตรวจการเชื่อมต่ออินเทอร์เน็ต แล้วกด ▶ รัน อีกครั้ง'));
+      });
+    }
+    return AI.lib;
+  }
+  AI.transformers = transformers;
+  /* LLMs run on the graphics card (WebGPU, 4-bit weights) when the browser can, otherwise on the CPU (WebAssembly).
+     #ai=cpu in the address keeps them on the CPU (for a graphics driver that gives wrong answers) */
+  AI.device = AI.device || (typeof location !== 'undefined' && /[#&?]ai=(cpu|wasm)\b/.test((location.hash || '') + '&' + (location.search || '')) ? 'wasm' : 'auto');
+  async function gpuF16() {
+    if (AI.device === 'wasm') return false;
+    try { if (!navigator.gpu) return false; const a = await navigator.gpu.requestAdapter(); return !!(a && a.features && a.features.has('shader-f16')); } catch (e) { return false; }
+  }
+  const MB = (n) => (n / 1048576).toFixed(n < 10485760 ? 1 : 0);
+  function loadErr(m, e) {
+    if (e instanceof PB.PyError) return e;
+    const msg = String((e && e.message) || e || '');
+    if (/memory|allocat|OOM/i.test(msg)) return PB.err('MemoryError', msg, TR`หน่วยความจำไม่พอสำหรับโมเดล ${m.name}`, TR('ปิดแท็บอื่น หรือเลือกโมเดลที่เล็กกว่า'));
+    return PB.err('OSError', `Can't load the model '${m.web}': ${msg}`, TR`ดาวน์โหลดโมเดล ${m.name} จาก huggingface.co ไม่ได้`, TR('ตรวจการเชื่อมต่ออินเทอร์เน็ต (เครือข่ายบางแห่งปิด huggingface.co) แล้วกด ▶ รัน อีกครั้ง'));
+  }
+  AI.pipes = AI.pipes || new Map();              /* model id → Promise<AIPipeline>, kept while the page is open */
+  function loadPipeline(m) {
+    if (AI.pipes.has(m.id)) return AI.pipes.get(m.id);
+    const job = (async () => {
+      const T = await transformers();
+      /* LLMs are large: at most two stay in memory (enough to compare two); a third closes the one loaded first */
+      if (m.task === 'text-generation') {
+        const others = Array.from(AI.pipes.keys()).filter((id) => id !== m.id && modelOf(id).task === 'text-generation');
+        for (const id of others.slice(0, Math.max(0, others.length - 1))) {
+          const p = AI.pipes.get(id); AI.pipes.delete(id);
+          p.then((x) => { x.disposed = true; if (x.pipe && x.pipe.dispose) return x.pipe.dispose(); }).catch(() => {});
+        }
+      }
+      const files = new Map();
+      const progress_callback = (d) => {
+        if (!d) return;
+        if (d.status === 'progress_total' && d.total) progress(TR`ดาวน์โหลดโมเดล ${m.name} ${MB(d.loaded)} / ${MB(d.total)} MB`, Math.min(1, d.loaded / d.total));
+        else if (d.status === 'progress' && d.total) {
+          files.set(d.file, [d.loaded, d.total]);
+          let a = 0, t = 0; for (const [l, n] of files.values()) { a += l; t += n; }
+          progress(TR`ดาวน์โหลดโมเดล ${m.name} ${MB(a)} / ${MB(t)} MB`, t ? Math.min(1, a / t) : undefined);
+        } else if (d.status === 'ready') progress(TR`เตรียมโมเดล ${m.name}…`);
+      };
+      const make = (device, dtype) => T.pipeline(m.task, m.web, { device, dtype, progress_callback }).then((pipe) => new AIPipeline(m, pipe, { device, dtype }));
+      if (m.task === 'text-generation' && await gpuF16()) {
+        try { return await make('webgpu', 'q4f16'); } catch (e) { console.warn('WebGPU failed, using WebAssembly', e); }
+      }
+      return await make('wasm', 'q8');
+    })();
+    const kept = job.catch((e) => { AI.pipes.delete(m.id); throw loadErr(m, e); });
+    AI.pipes.set(m.id, kept);
+    return kept;
+  }
+  AI.loadPipeline = loadPipeline;
+
+  /* pictures: decoded once per page; drawn on a canvas with CORS so the models and the PDF can read the pixels */
+  AI.pictures = AI.pictures || new Map();
+  function picture(src) {
+    const up = AI.uploads.get(src);
+    const url = up ? up.url : src;
+    if (!up && !isUrl(src)) {
+      return Promise.reject(PB.err('ValueError', `Incorrect image source. Must be a valid URL starting with \`http://\` or \`https://\`, a valid path to an image file, or a base64 encoded string. Got ${src}.`,
+        src ? TR`ไม่พบรูป ${src} ในหน้านี้` : TR('ยังไม่ได้เลือกรูป'), TR('กดช่องรูปเพื่อเลือกรูปตัวอย่าง หรืออัปโหลดรูปอีกครั้ง (รูปที่อัปโหลดอยู่ในเครื่องคุณเท่านั้น ต้องอัปโหลดใหม่ทุกครั้งที่เปิดหน้า)')));
+    }
+    if (AI.pictures.has(url)) return AI.pictures.get(url);
+    const name = up ? src : decodeURIComponent((String(src).split('?')[0].split('/').pop() || 'image').slice(0, 80));
+    const p = new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.decoding = 'async';
+      img.onload = () => {
+        const cv = document.createElement('canvas'); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+        cv.getContext('2d').drawImage(img, 0, 0);
+        resolve(new AIImage(src, name, cv));
+      };
+      img.onerror = () => reject(PB.err('OSError', `cannot identify image file '${name}'`, TR`โหลดรูป ${name} ไม่ได้`, TR('ตรวจลิงก์ของรูป (ต้องเป็นไฟล์รูป .jpg .png .webp) หรือดาวน์โหลดรูปมาแล้วอัปโหลดแทน เพราะบางเว็บไม่ให้หน้าเว็บอื่นอ่านรูป')));
+      img.src = url;
+    });
+    const kept = p.catch((e) => { AI.pictures.delete(url); throw e; });
+    AI.pictures.set(url, kept);
+    return kept;
+  }
+  AI.picture = picture;
+  /* a picture uploaded from this computer (the picker's upload button) */
+  AI.addUpload = async (file) => {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const old = AI.uploads.get(file.name);
+    if (old) { AI.pictures.delete(old.url); URL.revokeObjectURL(old.url); }
+    const url = URL.createObjectURL(new Blob([bytes], { type: file.type || 'image/jpeg' }));
+    AI.uploads.set(file.name, { url, bytes, type: file.type });
+    return file.name;
+  };
+
+  /* the variables the blocks need, with errors that say what to do */
+  function pipeOf(I, b, field, task) {
+    const name = I.vname(b, field), v = I.get(name);
+    if (!(v instanceof AIPipeline)) throw PB.err('TypeError', `'${PB.typeName(v)}' object is not callable`, TR`ตัวแปร ${name} ไม่ใช่โมเดล AI แต่เป็น ${PB.typeName(v)}`, TR`เก็บโมเดลจากบล็อก "โหลดโมเดล AI" pipeline("${task}", …) ไว้ในตัวแปร ${name} ก่อน`);
+    if (v.disposed) throw PB.err('RuntimeError', `the ${v.model.name} pipeline was closed to free memory`, TR`${name} (${v.model.name}) ถูกปิดไปแล้วเพื่อคืนหน่วยความจำ เพราะโหลด LLM ตัวที่ 3 ต่อจากนั้น`, TR('ในเบราว์เซอร์เก็บ LLM ได้ครั้งละ 2 ตัว: โหลดโมเดลนี้ใหม่ก่อนถาม'));
+    if (v.model.task !== task) throw PB.err('ValueError', `'${name}' is a "${v.model.task}" pipeline, this block needs a "${task}" pipeline`, TR`${name} เป็นโมเดลสำหรับงาน${TASKS[v.model.task].th} ใช้กับบล็อกนี้ไม่ได้`, TR`บล็อกนี้ใช้โมเดลของงาน "${task}" (${TASKS[task].th})`);
+    return v;
+  }
+  /* a picture variable; for the models a link or the name of an uploaded picture works too, as in Python
+     (pipelines open them; plt.imshow in show_image does not) */
+  function* imageOf(I, b, field, strict) {
+    const name = I.vname(b, field), v = I.get(name);
+    if (v instanceof AIImage) return v;
+    if (typeof v === 'string' && !strict) return yield* wait(() => picture(v), TR('กำลังโหลดรูป…'));
+    throw PB.err('TypeError', `Incorrect format used for image. Should be an url linking to an image, a base64 string, a local path, or a PIL image.`, TR`ตัวแปร ${name} ไม่ใช่รูปภาพ แต่เป็น ${PB.typeName(v)}`, TR`เก็บรูปจากบล็อก "รูปภาพ" load_image(…) ไว้ในตัวแปร ${name} ก่อน`);
+  }
+
+  /* ---------------- block fields ---------------- */
+  /* the model menu: each model with its task, what it is good at and its size; the block shows the Python string */
+  const modelLabel = (m) => `${TASKS[m.task].th} · ${m.name} — ${m.note} (${sizeText(m)})`;
+  class FieldAIModel extends Blockly.FieldDropdown {
+    constructor(value) {
+      super(FieldAIModel.options);
+      if (value && MODEL.has(value)) this.setValue(value);
+    }
+    static fromJson(o) { return new this(o.value); }
+    static options() {
+      const out = [];
+      MODELS.forEach((m, i) => { if (i && m.task !== MODELS[i - 1].task) out.push(Blockly.FieldDropdown.SEPARATOR); out.push([modelLabel(m), m.id]); });
+      return out;
+    }
+    doClassValidation_(v) { return MODEL.has(v) ? v : null; }
+    /* the task label of the block follows the model (also while a saved program loads, and in the palette) */
+    doValueUpdate_(v) {
+      super.doValueUpdate_(v);
+      const b = this.getSourceBlock(), t = b && b.getField('TASK'), lit = '"' + modelOf(v).task + '"';
+      if (t && t.getValue() !== lit) t.setValue(lit);
+    }
+    getText_() { const v = this.getValue(); return v ? '"' + v + '"' : null; }
+  }
+  /* the picture picker: the sample pictures, the pictures uploaded in this page, an upload button and a typed link */
+  class FieldPicture extends Blockly.FieldTextInput {
+    constructor(value) { super(value || IMAGES[0].url); }
+    static fromJson(o) { return new this(o.text); }
+    getText_() { const v = this.getValue(); return v ? '"' + shortName(v) + '"' : TR('เลือกรูป…'); }
+    showEditor_(e) {
+      const items = IMAGES.map((x) => ({ name: x.file, hint: x.th })).concat(Array.from(AI.uploads.keys()).map((n) => ({ name: n, hint: TR('รูปของฉัน') })));
+      const cur = this.getValue(), sample = IMAGES.find((x) => x.url === cur);
+      BK.buildPicker(this, items, {
+        multi: false, current: sample ? sample.file : cur, emptyText: '', title: TR('รูปตัวอย่าง (Hugging Face) และรูปของฉัน'),
+        note: TR('รูปจากเว็บอื่น: กด "พิมพ์ลิงก์รูปเอง" แล้ววางลิงก์ที่ลงท้ายด้วย .jpg หรือ .png'),
+        onPick: (name) => { const s = IMAGES.find((x) => x.file === name); this.setValue(s ? s.url : name); Blockly.DropDownDiv.hideIfOwner(this); },
+        typeOwn: () => super.showEditor_(e),
+      });
+      const div = Blockly.DropDownDiv.getContentDiv();
+      const own = div.querySelector('.pb-picker-link'); if (own) own.textContent = TR('พิมพ์ลิงก์รูปเอง');
+      const up = document.createElement('button'); up.type = 'button'; up.className = 'pb-picker-upload'; up.textContent = TR('อัปโหลดรูปของฉัน (.jpg .png .webp)');
+      up.addEventListener('click', () => {
+        Blockly.DropDownDiv.hideWithoutAnimation();
+        const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.style.display = 'none';
+        inp.addEventListener('change', async () => {
+          const f = inp.files[0]; inp.remove(); if (!f) return;
+          try { this.setValue(await AI.addUpload(f)); if (PB.u && PB.u.toast) PB.u.toast(TR`อัปโหลด ${f.name} แล้ว`); } catch (err) { if (PB.u && PB.u.alert) PB.u.alert(TR('อ่านรูปไม่สำเร็จ: ') + err.message); }
+        });
+        document.body.appendChild(inp); inp.click();
+      });
+      div.firstChild.prepend(up);
+    }
+  }
+  Blockly.fieldRegistry.register('field_pbaimodel', FieldAIModel);
+  Blockly.fieldRegistry.register('field_pbimage', FieldPicture);
+  BK.FieldAIModel = FieldAIModel; BK.FieldPicture = FieldPicture;
+
+  /* ---------------- Python helpers written into the program ---------------- */
+  const DETECT_PY = TR`def detect_objects(detector, image, threshold=0.9):
+    """หาวัตถุในรูป ได้ตาราง 1 แถวต่อ 1 วัตถุ: label (ชนิด) score (ความมั่นใจ 0–1)
+    และกรอบ xmin, ymin, xmax, ymax (พิกเซล) เรียงจากมั่นใจมากไปน้อย"""
+    found = detector(image, threshold=threshold)
+    rows = [{"label": d["label"], "score": d["score"], **d["box"]} for d in found]
+    objects = pd.DataFrame(rows, columns=["label", "score", "xmin", "ymin", "xmax", "ymax"])
+    return objects.sort_values("score", ascending=False, ignore_index=True)`;
+  const SHOW_PY = TR`def show_image(image, objects=None, title=""):
+    """แสดงรูปภาพ ถ้าให้ตาราง objects จาก detect_objects มาด้วย จะวาดกรอบและชื่อวัตถุทับบนรูป"""
+    plt.figure(figsize=(8, 6))
+    plt.imshow(image)
+    if objects is not None:
+        for _, obj in objects.iterrows():
+            x, y = obj["xmin"], obj["ymin"]
+            w, h = obj["xmax"] - x, obj["ymax"] - y
+            plt.gca().add_patch(plt.Rectangle((x, y), w, h, fill=False, color="red", linewidth=2))
+            plt.text(x, y, f"{obj['label']} {obj['score']:.2f}", color="white", backgroundcolor="red", fontsize=9)
+    plt.axis("off")
+    plt.title(title)
+    plt.show()`;
+  const ASK_PY = TR`def ask_llm(llm, prompt, system="", max_new_tokens=128):
+    """ส่งคำถาม (prompt) ให้ LLM แล้วได้คำตอบเป็นข้อความ
+    system = คำสั่งกำกับวิธีตอบ · max_new_tokens = ความยาวคำตอบสูงสุด (นับเป็นโทเคน)
+    do_sample=False: เลือกคำที่น่าจะเป็นที่สุดทุกครั้ง ถามซ้ำจึงได้คำตอบเดิม"""
+    messages = [{"role": "system", "content": system}] if system else []
+    messages.append({"role": "user", "content": prompt})
+    out = llm(messages, max_new_tokens=max_new_tokens, do_sample=False,
+              tokenizer_encode_kwargs={"enable_thinking": False})  # Qwen3: ตอบทันที ไม่แสดงขั้นตอนคิด
+    return out[0]["generated_text"][-1]["content"]`;
+  BK.AI_PY = { detect_objects: DETECT_PY, show_image: SHOW_PY, ask_llm: ASK_PY };
+
+  /* ---------------- tables from the model outputs (the same columns as pandas makes of the Python lists) ---------------- */
+  const frame = (cols) => PB.DataFrame.fromColumns(Object.fromEntries(cols.map(([name, values, dtype]) => [name, { values, dtype }])));
+  AI.labelsFrame = (out) => frame([['label', out.map((r) => String(r.label)), 'object'], ['score', out.map((r) => Number(r.score)), 'float64']]);
+  AI.zeroShotFrame = (out) => frame([['score', out.map((r) => Number(r.score)), 'float64'], ['label', out.map((r) => String(r.label)), 'object']]);
+  AI.objectsFrame = (found) => {
+    const rows = found.map((d, i) => ({ i, label: String(d.label), score: Number(d.score), box: d.box || {} }));
+    rows.sort((a, c) => c.score - a.score || a.i - c.i);
+    if (!rows.length) return frame(['label', 'score', 'xmin', 'ymin', 'xmax', 'ymax'].map((c) => [c, [], 'object']));
+    const box = (k) => rows.map((r) => Math.trunc(Number(r.box[k])));
+    return frame([['label', rows.map((r) => r.label), 'object'], ['score', rows.map((r) => r.score), 'float64'], ['xmin', box('xmin'), 'int64'], ['ymin', box('ymin'), 'int64'], ['xmax', box('xmax'), 'int64'], ['ymax', box('ymax'), 'int64']]);
+  };
+  const OBJ_COLS = ['label', 'score', 'xmin', 'ymin', 'xmax', 'ymax'];
+
+  /* ---------------- blocks ---------------- */
+  /* pipeline(task, model=…): the task follows the model chosen in the menu */
+  const taskLit = (m) => '"' + m.task + '"';
+  def('pb_ai_pipeline', {
+    cat: 'ai', out: true, th: TR('โหลดโมเดล AI'), py: 'pipeline({TASK}, model={MODEL})',
+    f: { TASK: { t: 'label', def: taskLit(MODELS[0]) }, MODEL: { t: 'field', json: { type: 'field_pbaimodel', value: MODELS[0].id } } },
+    tip: TR('โหลดโมเดล AI ที่ฝึกมาแล้วจาก Hugging Face ด้วย pipeline ของไลบรารี transformers: เลือกโมเดลแล้วงาน (task) จะเปลี่ยนตาม · ครั้งแรกต้องดาวน์โหลดไฟล์โมเดล (ขนาดอยู่ในเมนู) จากนั้นเบราว์เซอร์เก็บไว้ในแคช · ในเบราว์เซอร์ใช้โมเดลเดียวกันในรูปแบบ ONNX ผ่าน Transformers.js'),
+    init() { this.setFieldValue(taskLit(modelOf(this.getFieldValue('MODEL'))), 'TASK'); },
+    gen: (b) => { const m = modelOf(b.getFieldValue('MODEL')); Py.need('transformers', 'pipeline'); return [`pipeline(${Py.str(m.task)}, model=${Py.str(m.id)})`, python.Order.FUNCTION_CALL]; },
+    *run(b, I) {
+      const m = modelOf(b.getFieldValue('MODEL')), fresh = !AI.pipes.has(m.id), t0 = performance.now();
+      const p = yield* wait(() => loadPipeline(m), TR`กำลังโหลดโมเดล ${m.name}…`);
+      if (fresh) I.out.note(TR`โหลดโมเดล ${m.id} แล้ว · ในเบราว์เซอร์ใช้ ${m.web} (ONNX) บน ${p.device === 'webgpu' ? TR('การ์ดจอ (WebGPU)') : 'CPU (WebAssembly)'} · ${((performance.now() - t0) / 1000).toFixed(1)} วินาที · ครั้งต่อไปเปิดจากแคชของเบราว์เซอร์`, b);
+      return p;
+    },
+    ex: (b, X) => { const m = modelOf(X.f(b, 'MODEL')), t = TASKS[m.task]; return T(X, `โมเดล AI สำเร็จรูป ${m.name} สำหรับงาน${t.th} จาก Hugging Face (ดาวน์โหลดครั้งแรก${sizeText(m)})`, `the ready-made ${m.name} model for ${t.en} from Hugging Face (about ${m.mb} MB to download the first time)`); },
+  });
+  def('pb_ai_image', {
+    cat: 'ai', out: true, th: TR('รูปภาพ'), py: 'load_image({SRC})', f: { SRC: { t: 'field', json: { type: 'field_pbimage', text: IMAGES[0].url } } },
+    tip: TR('เปิดรูปภาพจากลิงก์หรือจากไฟล์ที่อัปโหลด ได้รูปแบบ PIL (RGB) ที่โมเดลภาพใช้ได้ · รูปตัวอย่างอยู่ที่ Hugging Face · ใน Colab ให้อัปโหลดรูปของคุณที่แถบ Files ก่อนรัน'),
+    gen: (b) => { Py.need('transformers.image_utils', 'load_image'); return [`load_image(${Py.str(b.getFieldValue('SRC') || '')})`, python.Order.FUNCTION_CALL]; },
+    *run(b) { const src = b.getFieldValue('SRC'); return yield* wait(() => picture(src), TR('กำลังโหลดรูป…')); },
+    ex: (b, X) => { const v = X.f(b, 'SRC'), s = IMAGES.find((x) => x.url === v); return T(X, `รูปภาพ ${s ? s.file + ' (' + s.th + ')' : shortName(v)}`, `the picture ${s ? s.file : shortName(v)}`); },
+  });
+  def('pb_ai_show', {
+    cat: 'ai', th: TR('แสดงรูป'), py: 'show_image({IMG}, title={TITLE})', f: { IMG: { t: 'var', def: 'image' }, TITLE: { t: 'text', def: '' } },
+    tip: TR('แสดงรูปภาพในหน้าผลลัพธ์ (ใน Python ใช้ plt.imshow ของ matplotlib)'),
+    gen: (b, G) => { Py.need(PLT); Py.helper('show_image', SHOW_PY); const t = b.getFieldValue('TITLE'); return `show_image(${G.v(b, 'IMG')}${t ? `, title=${Py.str(t)}` : ''})\n`; },
+    *run(b, I) { const img = yield* imageOf(I, b, 'IMG', true); I.out.chart({ kind: 'photo', title: b.getFieldValue('TITLE'), image: img }, b); },
+    ex: (b, X) => T(X, `แสดงรูป ${X.v(b, 'IMG')}`, `show the picture ${X.v(b, 'IMG')}`),
+  });
+  def('pb_ai_classify', {
+    cat: 'ai', out: true, th: TR('จำแนกภาพ'), py: 'pd.DataFrame({M}({IMG}, top_k={K}))', f: { M: { t: 'var', def: 'classifier' }, IMG: { t: 'var', def: 'image' }, K: { t: 'num', def: 5, min: 1, max: 20, prec: 1 } },
+    cols: [['label', 'object'], ['score', 'float64']],
+    tip: TR('ให้โมเดลจำแนกภาพบอกว่ารูปคืออะไร ได้ตาราง top_k แถว: label = ชื่อของในรูป (ภาษาอังกฤษ ตามชุดข้อมูล ImageNet) · score = ความมั่นใจ 0–1 เรียงจากมากไปน้อย'),
+    gen: (b, G) => { Py.need(PD); return [`pd.DataFrame(${G.v(b, 'M')}(${G.v(b, 'IMG')}, top_k=${G.f(b, 'K')}))`, python.Order.FUNCTION_CALL]; },
+    *run(b, I) {
+      const p = pipeOf(I, b, 'M', 'image-classification'), img = yield* imageOf(I, b, 'IMG'), k = Number(b.getFieldValue('K'));
+      const out = yield* wait(() => p.pipe(img.canvas, { top_k: k }), TR`${p.model.name} กำลังดูรูป…`);
+      return AI.labelsFrame(out);
+    },
+    ex: (b, X) => T(X, `ตาราง ${X.f(b, 'K')} คำตอบที่ ${X.v(b, 'M')} มั่นใจที่สุดว่ารูป ${X.v(b, 'IMG')} คืออะไร (label = ชื่อ, score = ความมั่นใจ 0–1)`, `a table of the ${X.f(b, 'K')} labels ${X.v(b, 'M')} is most confident about for ${X.v(b, 'IMG')} (label, score 0–1)`),
+  });
+  def('pb_ai_zeroshot', {
+    cat: 'ai', out: true, th: TR('จำแนกตามหมวดที่ตั้งเอง'), thBreak: true, py: 'pd.DataFrame({M}({IMG}, candidate_labels=[{LABELS}]))', f: { M: { t: 'var', def: 'clip' }, IMG: { t: 'var', def: 'image' }, LABELS: { t: 'text', def: 'tiger, cat, dog' } },
+    cols: [['score', 'float64'], ['label', 'object']],
+    tip: TR('zero-shot: ตั้งชื่อหมวดเอง (คั่นด้วยจุลภาค ใช้คำภาษาอังกฤษ) แล้ว CLIP บอกว่ารูปตรงกับหมวดไหน โดยไม่ต้องฝึกโมเดลใหม่ · score ของทุกหมวดรวมกันได้ 1'),
+    gen: (b, G) => { Py.need(PD); return [`pd.DataFrame(${G.v(b, 'M')}(${G.v(b, 'IMG')}, candidate_labels=${Py.list(BK.splitCols(b.getFieldValue('LABELS')))}))`, python.Order.FUNCTION_CALL]; },
+    *run(b, I) {
+      const p = pipeOf(I, b, 'M', 'zero-shot-image-classification'), img = yield* imageOf(I, b, 'IMG');
+      const labels = BK.splitCols(b.getFieldValue('LABELS'));
+      if (!labels.length) throw PB.err('ValueError', 'candidate_labels must not be empty', TR('ยังไม่ได้ตั้งชื่อหมวด'), TR('พิมพ์ชื่อหมวดคั่นด้วยจุลภาค เช่น cat, dog, bird'));
+      /* Python's default sentence ends with a full stop; Transformers.js's does not */
+      const out = yield* wait(() => p.pipe(img.canvas, labels, { hypothesis_template: 'This is a photo of {}.' }), TR`${p.model.name} กำลังเทียบรูปกับหมวดที่ตั้ง…`);
+      return AI.zeroShotFrame(out);
+    },
+    ex: (b, X) => T(X, `ความมั่นใจของ ${X.v(b, 'M')} ว่ารูป ${X.v(b, 'IMG')} ตรงกับแต่ละหมวด ${X.f(b, 'LABELS')} (รวมกันได้ 1)`, `how confident ${X.v(b, 'M')} is that ${X.v(b, 'IMG')} matches each of ${X.f(b, 'LABELS')} (adds up to 1)`),
+  });
+  def('pb_ai_detect', {
+    cat: 'ai', out: true, th: TR('หาวัตถุในภาพ'), py: 'detect_objects({M}, {IMG}, threshold={TH})', f: { M: { t: 'var', def: 'detector' }, IMG: { t: 'var', def: 'image' }, TH: { t: 'num', def: 0.9, min: 0.05, max: 1 } },
+    cols: OBJ_COLS.map((c, i) => [c, i === 0 ? 'object' : i === 1 ? 'float64' : 'int64']),
+    tip: TR('ให้โมเดลหาวัตถุ (คน รถ สัตว์ ของใช้ 80 ชนิดของชุดข้อมูล COCO) ได้ตาราง 1 แถวต่อ 1 วัตถุ: ชนิด ความมั่นใจ และกรอบเป็นพิกเซล · threshold = ความมั่นใจขั้นต่ำ ยิ่งต่ำยิ่งเจอมากแต่ผิดมากขึ้น'),
+    gen: (b, G) => { Py.need(PD); Py.helper('detect_objects', DETECT_PY); return [`detect_objects(${G.v(b, 'M')}, ${G.v(b, 'IMG')}, threshold=${Py.num(G.f(b, 'TH'))})`, python.Order.FUNCTION_CALL]; },
+    *run(b, I) {
+      const p = pipeOf(I, b, 'M', 'object-detection'), img = yield* imageOf(I, b, 'IMG'), th = Number(b.getFieldValue('TH'));
+      const found = yield* wait(() => p.pipe(img.canvas, { threshold: th }), TR`${p.model.name} กำลังหาวัตถุ…`);
+      return AI.objectsFrame(found);
+    },
+    ex: (b, X) => T(X, `ตารางวัตถุที่ ${X.v(b, 'M')} หาเจอในรูป ${X.v(b, 'IMG')} ด้วยความมั่นใจเกิน ${X.f(b, 'TH')} (ชนิด ความมั่นใจ และกรอบ)`, `the objects ${X.v(b, 'M')} finds in ${X.v(b, 'IMG')} with a score above ${X.f(b, 'TH')} (label, score and box)`),
+  });
+  def('pb_ai_show_boxes', {
+    cat: 'ai', th: TR('แสดงรูปพร้อมกรอบวัตถุ'), py: 'show_image({IMG}, objects={OBJ})', f: { IMG: { t: 'var', def: 'image' }, OBJ: { t: 'var', def: 'objects' } },
+    tip: TR('วาดกรอบและชื่อของวัตถุที่หาเจอทับบนรูป ใช้ตารางจากบล็อก "หาวัตถุในภาพ" detect_objects(…)'),
+    gen: (b, G) => { Py.need(PLT); Py.helper('show_image', SHOW_PY); return `show_image(${G.v(b, 'IMG')}, objects=${G.v(b, 'OBJ')})\n`; },
+    *run(b, I) {
+      const img = yield* imageOf(I, b, 'IMG', true), name = I.vname(b, 'OBJ'), d = I.get(name);
+      if (!(d instanceof PB.DataFrame)) throw PB.err('AttributeError', `'${PB.typeName(d)}' object has no attribute 'iterrows'`, TR`${name} ไม่ใช่ตาราง (DataFrame) แต่เป็น ${PB.typeName(d)}`, TR('ใช้ตารางที่ได้จากบล็อก "หาวัตถุในภาพ" detect_objects(…)'));
+      for (const c of OBJ_COLS) if (!d.has(c)) throw PB.err('KeyError', `'${c}'`, TR`ตาราง ${name} ไม่มีคอลัมน์ ${c}`, TR('ใช้ตารางที่ได้จากบล็อก "หาวัตถุในภาพ" detect_objects(…)'));
+      const col = (c) => d._data.get(c);
+      const boxes = PB.range(d.nrows).map((i) => ({ label: PB.str(col('label')[i]), score: Number(col('score')[i]), xmin: Number(col('xmin')[i]), ymin: Number(col('ymin')[i]), xmax: Number(col('xmax')[i]), ymax: Number(col('ymax')[i]) }));
+      I.out.chart({ kind: 'photo', title: '', image: img, boxes }, b);
+    },
+    ex: (b, X) => T(X, `แสดงรูป ${X.v(b, 'IMG')} พร้อมกรอบของวัตถุในตาราง ${X.v(b, 'OBJ')}`, `show ${X.v(b, 'IMG')} with the boxes of the objects in ${X.v(b, 'OBJ')}`),
+  });
+
+  /* ---------------- LLM ---------------- */
+  /* the answer as it is written comes into the progress badge; the end of a long answer is what is shown */
+  async function generate(p, messages, n) {
+    const T = await transformers();
+    let text = '', count = 0;
+    const show = () => progress(TR`${p.model.name} กำลังตอบ (${count}/${n}): ` + text.replace(/\s+/g, ' ').slice(-48), n ? count / n : undefined);
+    const streamer = new T.TextStreamer(p.pipe.tokenizer, { skip_prompt: true, skip_special_tokens: true, callback_function: (t) => { text += t; show(); }, token_callback_function: () => { count++; } });
+    const out = await p.pipe(messages, { max_new_tokens: n, do_sample: false, tokenizer_encode_kwargs: { enable_thinking: false }, streamer });
+    const chat = out && out[0] && out[0].generated_text, last = Array.isArray(chat) ? chat[chat.length - 1] : null;
+    return last && typeof last.content === 'string' ? last.content : String(chat || '');
+  }
+  AI.generate = generate;
+  def('pb_ai_ask', {
+    cat: 'ai', out: true, th: TR('ถาม LLM'), py: 'ask_llm({M}, {@PROMPT},\nsystem={SYS}, max_new_tokens={N})', f: { M: { t: 'var', def: 'llm' }, PROMPT: {}, SYS: { t: 'text', def: TR('ตอบเป็นภาษาไทย สั้นและเข้าใจง่าย') }, N: { t: 'num', def: 128, min: 1, max: 1024, prec: 1 } },
+    tip: TR('ส่งคำถาม (prompt) ให้ LLM แล้วได้คำตอบเป็นข้อความ · system = คำสั่งกำกับวิธีตอบ (ปล่อยว่างได้) · max_new_tokens = ความยาวคำตอบสูงสุด 1 โทเคนประมาณ 1 คำ หรือส่วนของคำ · ถามซ้ำได้คำตอบเดิม เพราะโมเดลเลือกคำที่น่าจะเป็นที่สุดทุกครั้ง · LLM ตอบผิดได้ ควรตรวจคำตอบเสมอ'),
+    gen: (b, G) => {
+      Py.helper('ask_llm', ASK_PY);
+      const s = b.getFieldValue('SYS');
+      return [`ask_llm(${G.v(b, 'M')}, ${G.in(b, 'PROMPT', python.Order.NONE, '""')}${s ? `, system=${Py.str(s)}` : ''}, max_new_tokens=${G.f(b, 'N')})`, python.Order.FUNCTION_CALL];
+    },
+    *run(b, I) {
+      const p = pipeOf(I, b, 'M', 'text-generation');
+      const raw = yield* I.valRaw(b, 'PROMPT', ''), prompt = typeof raw === 'string' ? raw : PB.str(raw);
+      const s = b.getFieldValue('SYS'), n = Number(b.getFieldValue('N'));
+      const messages = (s ? [{ role: 'system', content: s }] : []).concat([{ role: 'user', content: prompt }]);
+      return yield* wait(() => generate(p, messages, n), TR`${p.model.name} กำลังอ่านคำถาม…`);
+    },
+    ex: (b, X) => T(X, `คำตอบของ ${X.v(b, 'M')} ต่อคำถาม${X.in(b, 'PROMPT')} (ยาวไม่เกิน ${X.f(b, 'N')} โทเคน)`, `the answer of ${X.v(b, 'M')} to${X.in(b, 'PROMPT')} (at most ${X.f(b, 'N')} tokens)`),
+  });
+
+  /* the pip packages a program with these blocks needs */
+  AI.pipFor = (code) => (/\bfrom transformers\b/.test(code) ? ' transformers torch pillow' + (/facebook\/detr-/.test(code) ? ' timm' : '') : '');
+})();
+
 /* ---- blocks/std.js ---- */
 /* ThaiPyBlocks: Thai labels for standard blocks, Python generator customisation, and the
    step-by-step explanation ("แปลคำสั่ง") engine. */
@@ -11251,6 +11807,41 @@ def thai_tokenize_nostop(text):
     { id: 'clean', title: TR('ทำความสะอาดข้อมูลสมาชิกร้านกาแฟ'), sub: TR('Cleansing + Normalize (MinMaxScaler) · ตาราง'), build: () => R.build(sampleCfg('coffee', 'clean', [])) },
     { id: 'basics', title: TR('พื้นฐาน Python กับข้อมูล'), sub: TR('ตัวแปร ฟังก์ชัน เงื่อนไข ลูป'), build: basicsProgram },
   ];
+
+  /* ---------- version 3.11: sample projects with ready-made AI models ----------
+     Kept apart from PB.SAMPLES: they download models from Hugging Face, so they need the internet and are not part
+     of the offline checks of every sample. Small image models run at once; the larger ones wait for ▶ รัน. */
+  const pic = (file) => PB.ai.IMG_BASE + file;
+  const pipe = (name, model) => R.set(name, R.b('pb_ai_pipeline', { MODEL: model }));
+  const img = (file) => R.set('image', R.b('pb_ai_image', { SRC: pic(file) }));
+  const bar = (dfName, title) => R.b('pb_plot_xy', { KIND: 'barplot', DF: V(dfName), X: 'label', Y: 'score', HUE: '', TITLE: title });
+  const ask = (prompt, n) => R.b('pb_ai_ask', { M: V('llm'), SYS: TR('ตอบเป็นภาษาไทย สั้นและเข้าใจง่าย'), N: n || 128 }, { PROMPT: prompt });
+  PB.AI_SAMPLES = [
+    { id: 'ai_classify', autorun: true, title: TR('AI จำแนกภาพ'), sub: TR('MobileNetV2 · รูปภาพ · โหลดโมเดล 4 MB'), build: () => R.program([
+      pipe('classifier', 'google/mobilenet_v2_1.0_224'), img('tiger.jpg'), R.b('pb_ai_show', { IMG: V('image'), TITLE: '' }),
+      R.set('results', R.b('pb_ai_classify', { M: V('classifier'), IMG: V('image'), K: 5 })), R.print(R.get('results')),
+      bar('results', TR('MobileNetV2 คิดว่ารูปนี้คืออะไร')),
+      R.print2(TR('คำตอบที่มั่นใจที่สุด:'), R.b('pb_cell', { DF: V('results'), COL: 'label', N: 0 })),
+    ]) },
+    { id: 'ai_detect', autorun: true, title: TR('AI หาวัตถุในภาพ'), sub: TR('YOLOS-tiny · กรอบของคนและลูกฟุตบอล · โหลดโมเดล 10 MB'), build: () => R.program([
+      pipe('detector', 'hustvl/yolos-tiny'), img('football-match.jpg'),
+      R.set('objects', R.b('pb_ai_detect', { M: V('detector'), IMG: V('image'), TH: 0.9 })), R.print(R.get('objects')),
+      R.b('pb_ai_show_boxes', { IMG: V('image'), OBJ: V('objects') }),
+      R.print2(TR('จำนวนวัตถุแต่ละชนิด:'), R.b('pb_series_stat', { DF: V('objects'), COL: 'label', FN: 'value_counts' })),
+    ]) },
+    { id: 'ai_zeroshot', autorun: false, mb: 154, title: TR('AI จัดรูปเข้าหมวดที่ตั้งเอง'), sub: TR('CLIP · zero-shot ไม่ต้องฝึกโมเดล · โหลดโมเดล 154 MB'), build: () => R.program([
+      pipe('clip', 'openai/clip-vit-base-patch32'), img('cats.jpg'), R.b('pb_ai_show', { IMG: V('image'), TITLE: '' }),
+      R.set('scores', R.b('pb_ai_zeroshot', { M: V('clip'), IMG: V('image'), LABELS: 'two cats, one cat, a dog, a tiger, a car' })), R.print(R.get('scores')),
+      bar('scores', TR('CLIP เทียบรูปกับหมวดที่ตั้งเอง')),
+    ]) },
+    { id: 'ai_llm', autorun: false, mb: 516, title: TR('ถาม LLM เป็นภาษาไทย + เล่าเรื่องจากรูป'), sub: TR('Qwen2.5-0.5B + MobileNetV2 · LLM · โหลดโมเดลประมาณ 520 MB'), build: () => R.program([
+      pipe('llm', 'Qwen/Qwen2.5-0.5B-Instruct'),
+      R.set('answer', ask(R.text(TR('Machine Learning คืออะไร อธิบายให้นักเรียนมัธยมเข้าใจ')), 160)), R.print(R.get('answer')),
+      pipe('classifier', 'google/mobilenet_v2_1.0_224'), img('corgi.jpg'), R.b('pb_ai_show', { IMG: V('image'), TITLE: '' }),
+      R.set('results', R.b('pb_ai_classify', { M: V('classifier'), IMG: V('image'), K: 3 })), R.print(R.get('results')),
+      R.print(ask(R.b('text_join', {}, {}, { extraState: { itemCount: 3 }, inputs: { ADD0: { block: R.text(TR('เล่าเรื่องน่ารู้ 3 ข้อเกี่ยวกับ ')) }, ADD1: { block: R.b('pb_cell', { DF: V('results'), COL: 'label', N: 0 }) }, ADD2: { block: R.text(TR(' (สิ่งที่ AI เห็นในรูป)')) } } }), 200)),
+    ]) },
+  ];
 })();
 
 /* ---- ui/util.js ---- */
@@ -11420,7 +12011,7 @@ def thai_tokenize_nostop(text):
 })();
 
 /* ---- ui/charts.js ---- */
-/* ThaiPyBlocks: SVG chart renderer for the output panel (scatter, line, bar, histogram, box, heatmap, images).
+/* ThaiPyBlocks: SVG chart renderer for the output panel (scatter, line, bar, histogram, box, heatmap, images, photo).
    Colours come from CSS tokens so charts follow the light/dark theme. */
 (function () {
   const NS = 'http://www.w3.org/2000/svg';
@@ -11517,6 +12108,7 @@ def thai_tokenize_nostop(text):
     if (spec.kind === 'bar' && spec.ylabel) return spec.horizontal ? spec.xlabel : TR`${spec.ylabel} แยกตาม ${spec.xlabel}`;
     if (spec.kind === 'line' && spec.y && spec.y.label) return `${spec.y.label}${spec.x.label ? TR(' ตาม ') + spec.x.label : ''}`;
     if (spec.kind === 'box') return spec.wide ? TR`การกระจายของค่าในแต่ละคอลัมน์ · จุด = ค่าผิดปกติ (นอก 1.5×IQR)` : TR`การกระจายของ ${spec.ylabel} แยกตาม ${spec.xlabel}`;
+    if (spec.kind === 'photo') return `${spec.image.name || ''} · ${spec.image.width}×${spec.image.height} px` + (spec.boxes ? TR` · วัตถุ ${spec.boxes.length} ชิ้น` : '');
     return '';
   }
   function showTip(f, x, y, rows) {
@@ -11868,6 +12460,50 @@ def thai_tokenize_nostop(text):
     return grid;
   }
 
+  /* ---------- photo (version 3.11): a picture from load_image, with the boxes of the objects a model found ----------
+     Drawn on a canvas at the width of the panel (or of the PDF page); the picture's own canvas is CORS-clean, so the
+     PDF and the HTML report can copy the pixels. Each kind of object gets one colour, listed in the legend. */
+  const BOX_COLORS = ['#e4572e', '#2a78d6', '#1b9e77', '#d95f02', '#7570b3', '#d6336c', '#5c940d', '#a6761d'];
+  function photo(spec, f) {
+    const im = spec.image, W = im.width || 1, Hh = im.height || 1;
+    const avail = Math.max(160, Math.min(f.plot.clientWidth || 560, 640));
+    const k = Math.min(1, avail / W, 480 / Hh);
+    const cw = Math.max(1, Math.round(W * k)), ch = Math.max(1, Math.round(Hh * k));
+    const dpr = PB.charts.printing ? 2 : Math.min(2, window.devicePixelRatio || 1);
+    const cv = document.createElement('canvas'); cv.className = 'photo';
+    cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+    cv.style.width = cw + 'px';                     /* the height follows (CSS height: auto), also when max-width shrinks it */
+    const boxes = spec.boxes || [];
+    const labels = Array.from(new Set(boxes.map((b) => b.label)));
+    const colorOf = (l) => BOX_COLORS[labels.indexOf(l) % BOX_COLORS.length];
+    cv.setAttribute('role', 'img');
+    cv.setAttribute('aria-label', (im.name || '') + (boxes.length ? ' · ' + labels.join(', ') : ''));
+    const ctx = cv.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(im.canvas, 0, 0, cw, ch);
+    ctx.font = '600 12px "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, sans-serif';
+    ctx.textBaseline = 'top';
+    boxes.forEach((b) => {
+      const x = b.xmin * k, y = b.ymin * k, w = (b.xmax - b.xmin) * k, h = (b.ymax - b.ymin) * k, c = colorOf(b.label);
+      ctx.lineWidth = 2; ctx.strokeStyle = c; ctx.strokeRect(x, y, w, h);
+      const t = `${b.label} ${Number(b.score).toFixed(2)}`, tw = ctx.measureText(t).width + 8, ty = y >= 18 ? y - 18 : y;
+      ctx.fillStyle = c; ctx.fillRect(x - 1, ty, tw, 18);
+      ctx.fillStyle = '#ffffff'; ctx.fillText(t, x + 3, ty + 3);
+    });
+    if (boxes.length) {
+      labels.forEach((l) => { const sp = H('span'), key = H('i'); key.style.background = colorOf(l); sp.appendChild(key); sp.appendChild(document.createTextNode(`${l} × ${boxes.filter((b) => b.label === l).length}`)); f.legend.appendChild(sp); });
+      cv.addEventListener('pointermove', (ev) => {
+        const bb = cv.getBoundingClientRect(), px = (ev.clientX - bb.left) / k, py = (ev.clientY - bb.top) / k;
+        const hit = boxes.filter((b) => px >= b.xmin && px <= b.xmax && py >= b.ymin && py <= b.ymax).sort((a, c) => (a.xmax - a.xmin) * (a.ymax - a.ymin) - (c.xmax - c.xmin) * (c.ymax - c.ymin))[0];
+        if (!hit) { hideTip(f); return; }
+        showTip(f, ev.clientX - bb.left, ev.clientY - bb.top, [{ value: hit.label, label: '', color: colorOf(hit.label) }, { value: fmt(hit.score, 3), label: 'score' }, { value: `(${hit.xmin}, ${hit.ymin}) – (${hit.xmax}, ${hit.ymax})`, label: TR('กรอบ') }]);
+      });
+      cv.addEventListener('pointerleave', () => hideTip(f));
+    } else f.legend.hidden = true;
+    return cv;
+  }
+
   /* ---------- table view twin ---------- */
   function tableView(spec) {
     let cols = [], rows = [];
@@ -11878,6 +12514,8 @@ def thai_tokenize_nostop(text):
     else if (spec.kind === 'box') { cols = [spec.xlabel, 'n', TR('ต่ำสุด*'), 'Q1', TR('มัธยฐาน'), 'Q3', TR('สูงสุด*'), TR('ค่าผิดปกติ')]; rows = spec.groups.map((g0) => [g0.name, g0.n, g0.lo, g0.q1, g0.med, g0.q3, g0.hi, g0.out.length]); }
     else if (spec.kind === 'heatmap') { cols = [''].concat(spec.cols); rows = spec.rows.map((r, i) => [r].concat(spec.values[i])); }
     else if (spec.kind === 'images') { cols = [TR('ภาพที่'), TR('ป้าย')]; rows = spec.images.map((im, i) => [i, im.label]); }
+    else if (spec.kind === 'photo' && spec.boxes && spec.boxes.length) { cols = ['', 'label', 'score', 'xmin', 'ymin', 'xmax', 'ymax']; rows = spec.boxes.map((b, i) => [i, b.label, b.score, b.xmin, b.ymin, b.xmax, b.ymax]); }
+    else if (spec.kind === 'photo') { cols = [TR('รูป'), TR('กว้าง (พิกเซล)'), TR('สูง (พิกเซล)')]; rows = [[spec.image.name || '', spec.image.width, spec.image.height]]; }
     const wrap = H('div', 'tbl-wrap'); const t = H('table', 'df');
     const thead = H('thead'); const trh = H('tr'); cols.forEach((c) => trh.appendChild(H('th', null, c))); thead.appendChild(trh); t.appendChild(thead);
     const tb = H('tbody');
@@ -11887,13 +12525,13 @@ def thai_tokenize_nostop(text):
     return wrap;
   }
 
-  const DRAW = { scatter, line, bar: bars, hist, box, heatmap, images };
+  const DRAW = { scatter, line, bar: bars, hist, box, heatmap, images, photo };
   PB.charts = {
     render(spec, root) {
       const f = frame(spec, root);
       const draw = () => {
         f.legend.textContent = '';
-        const old = f.plot.querySelector('svg.plot, .img-grid'); if (old) old.remove();
+        const old = f.plot.querySelector('svg.plot, .img-grid, canvas.photo'); if (old) old.remove();
         let el;
         try { el = DRAW[spec.kind](spec, f); } catch (e) { el = H('div', 'muted', TR('วาดกราฟไม่ได้: ') + e.message); }
         f.plot.insertBefore(el, f.tip);
@@ -12098,6 +12736,34 @@ def thai_tokenize_nostop(text):
         blk('pb_plot_xy', { DF: V('df'), KIND: 'scatterplot' }), blk('pb_plot_dist', { DF: V('df') }), blk('pb_plot_heat', {}, { M: { block: R.b('pb_df_info', { DF: V('df'), FN: 'corr' }) } }),
         blk('pb_plot_cm'), blk('pb_plot_pred'), blk('pb_plot_importance'), blk('pb_plot_lines', { DF: V('df') }), blk('pb_plot_decompose', { P: V('parts'), DF: V('df') }), blk('pb_plot_forecast'), blk('pb_plot_list'), blk('pb_plot_images', { DF: V('df') }),
       ] },
+      /* version 3.11: ready-made AI models from Hugging Face (transformers pipeline · Transformers.js in the browser) */
+      { kind: 'category', name: TR('AI สำเร็จรูป'), categorystyle: 'c_ai', contents: [
+        { kind: 'category', name: TR('AI ภาพ'), categorystyle: 'c_ai', contents: [
+          label(TR('1. โหลดโมเดลจาก Hugging Face (ครั้งแรกต้องดาวน์โหลด · เลือกโมเดลอื่นได้ในเมนู)')),
+          setTo('classifier', 'pb_ai_pipeline', { MODEL: 'google/mobilenet_v2_1.0_224' }),
+          label(TR('2. เปิดรูป: รูปตัวอย่าง รูปของฉัน หรือลิงก์รูป')),
+          setTo('image', 'pb_ai_image'), blk('pb_ai_show', { IMG: V('image') }),
+          label(TR('3. จำแนกภาพ: ได้ตาราง label (ชื่อ) + score (ความมั่นใจ)')),
+          setTo('results', 'pb_ai_classify', { M: V('classifier'), IMG: V('image'), K: 5 }), printOf('pb_df_view', { DF: V('results'), FN: 'head', N: 5 }),
+          blk('pb_plot_xy', { DF: V('results'), KIND: 'barplot', X: 'label', Y: 'score' }),
+          label(TR('หาวัตถุในภาพ: ชนิดและกรอบของทุกวัตถุ')),
+          setTo('detector', 'pb_ai_pipeline', { MODEL: 'hustvl/yolos-tiny' }),
+          setTo('objects', 'pb_ai_detect', { M: V('detector'), IMG: V('image'), TH: 0.9 }), blk('pb_ai_show_boxes', { IMG: V('image'), OBJ: V('objects') }),
+          printOf('pb_series_stat', { DF: V('objects'), COL: 'label', FN: 'value_counts' }),
+          label(TR('จำแนกตามหมวดที่ตั้งเอง (zero-shot): ไม่ต้องฝึกโมเดลใหม่')),
+          setTo('clip', 'pb_ai_pipeline', { MODEL: 'openai/clip-vit-base-patch32' }),
+          printOf('pb_ai_zeroshot', { M: V('clip'), IMG: V('image'), LABELS: 'tiger, cat, dog' }),
+        ] },
+        { kind: 'category', name: TR('LLM ถาม-ตอบ'), categorystyle: 'c_ai', contents: [
+          label(TR('โหลด LLM (ไฟล์ 140–620 MB ดาวน์โหลดครั้งแรกครั้งเดียว)')),
+          setTo('llm', 'pb_ai_pipeline', { MODEL: 'Qwen/Qwen2.5-0.5B-Instruct' }),
+          label(TR('ถามคำถาม แล้วแสดงหรือเก็บคำตอบไว้ในตัวแปร')),
+          printOf('pb_ai_ask', { M: V('llm') }, { PROMPT: txt(TR('แนะนำวิธีเริ่มเรียน Python 3 ข้อ')) }),
+          { kind: 'block', type: 'variables_set', fields: { VAR: V('answer') }, inputs: { VALUE: { block: R.b('pb_ai_ask', { M: V('llm') }, { PROMPT: txt(TR('Machine Learning คืออะไร')) }) } } },
+          label(TR('ต่อข้อความเป็นคำถาม เช่น ถามต่อจากผลของโมเดลภาพ')),
+          printOf('pb_ai_ask', { M: V('llm') }, { PROMPT: { block: R.b('text_join', {}, {}, { extraState: { itemCount: 2 }, inputs: { ADD0: { block: R.text(TR('เล่าเรื่องน่ารู้ 3 ข้อเกี่ยวกับ ')) }, ADD1: { block: R.b('pb_cell', { DF: V('results'), COL: 'label', N: 0 }) } } }) } }),
+        ] },
+      ] },
       { kind: 'sep' },
       { kind: 'category', name: 'Python', categorystyle: 'c_pybasic', contents: [
         { kind: 'category', name: TR('แสดงผล'), categorystyle: 'c_pybasic', contents: [
@@ -12275,12 +12941,14 @@ def thai_tokenize_nostop(text):
     procedures_callreturn: () => UNKNOWN,
     logic_ternary: () => UNKNOWN,
   };
-  const OTHER_CATS = new Set(['cls', 'reg', 'clu', 'other', 'metric', 'viz', 'pybasic', 'train', 'prep', 'data', 'clean']);
+  const OTHER_CATS = new Set(['cls', 'reg', 'clu', 'other', 'metric', 'viz', 'pybasic', 'train', 'prep', 'data', 'clean', 'ai']);
   function evalValue(b, env) {
     if (!b || !b.isEnabled()) return UNKNOWN;
     const fn = VALUE[b.type];
     if (fn) { try { return fn(b, env) || UNKNOWN; } catch (e) { return UNKNOWN; } }
     const spec = BK.defs[b.type];
+    /* a block that always makes a table with the same columns says so in its definition (cols: [[name, dtype], …]) */
+    if (spec && spec.cols) return table(spec.cols.map(([name, hint]) => ({ name, hint })), spec.th || '');
     if (spec && OTHER_CATS.has(spec.cat)) return OTHER;
     return b.type.startsWith('pb_') ? UNKNOWN : OTHER;        /* lists, numbers, text … are not tables */
   }
@@ -12845,19 +13513,29 @@ def thai_tokenize_nostop(text):
     if (isPhone() && !step) A.setView('out');
     const t0 = performance.now(); let last = t0, err = null, nOut0 = 0;
     const gen = interp.run();
+    /* version 3.11: a block may yield {wait: () => Promise} (loading or running an AI model); the run awaits the job
+       and sends its result back into the block, or throws its error there. The badge shows what the job reports. */
+    let send, fail = null;
+    PB.onProgress = (text, frac) => badge(text, frac);
     try {
       for (;;) {
         if (A.stopReq) throw PB.err('KeyboardInterrupt', 'execution stopped by user', TR('หยุดการทำงานแล้ว'));
-        const r = gen.next();
+        const r = fail ? gen.throw(fail) : gen.next(send);
+        send = undefined; fail = null;
         if (r.done) break;
         const v = r.value;
         if (v && v.block) {
           if (step) { ws.highlightBlock(v.block.id); badge(TR('ขั้นถัดไป: ') + (PB.blockPython(v.block).split('\n')[0] || v.block.type).slice(0, 60)); await U.sleep(A.stepDelay); last = performance.now(); }
         }
         if (v && v.progress) badge(v.progress, v.frac);
+        if (v && typeof v.wait === 'function') {
+          try { send = await A.waitFor(v.wait()); } catch (e) { fail = e; }
+          last = performance.now(); continue;
+        }
         if (performance.now() - last > 40) { await U.frame(); last = performance.now(); }
       }
     } catch (e) { err = e; }
+    PB.onProgress = null; A.stopWait = null;
     ws.highlightBlock(null);
     A.lastError = err;
     const secs = ((performance.now() - t0) / 1000).toFixed(2);
@@ -12880,7 +13558,13 @@ def thai_tokenize_nostop(text):
     if (A.refreshVars) A.refreshVars();
     if (A.exRenderBar) A.exRenderBar();
   };
-  A.stop = () => { A.stopReq = true; };
+  /* the stop button also ends a wait for a model (the download goes on in the background and is used next time) */
+  A.waitFor = (job) => new Promise((resolve, reject) => {
+    const stop = () => reject(PB.err('KeyboardInterrupt', 'execution stopped by user', TR('หยุดการทำงานแล้ว')));
+    A.stopWait = stop;
+    Promise.resolve(job).then(resolve, reject).finally(() => { if (A.stopWait === stop) A.stopWait = null; });
+  });
+  A.stop = () => { A.stopReq = true; if (A.stopWait) A.stopWait(); };
   A.setErrorBadge = (on) => { U.$$('[data-err-badge]').forEach((e) => { e.hidden = !on; }); };
 
   /* ---------------- selection + inspector ---------------- */
@@ -14730,7 +15414,15 @@ ${parts.join('\n')}
   /* the sample projects as a gallery: one click builds the whole program and runs it */
   A.openSampleGallery = () => {
     const grid = h('div', { class: 'opt-grid sample-grid' }, PB.SAMPLES.map((s) => h('button', { type: 'button', class: 'opt', 'data-sample': s.id, onclick: () => { m.close(); A.loadProgram(s.build(), { run: true }); } }, h('b', {}, s.title), h('small', {}, s.sub))));
-    const m = U.modal({ title: TR('โครงงานตัวอย่าง'), body: h('div', {}, h('p', { class: 'dlg-lead' }, TR('เลือกโครงงาน แล้วแอปจะต่อบล็อกทั้งโปรแกรมและรันให้ทันที จากนั้นแก้บล็อกต่อได้ตามต้องการ')), grid) });
+    /* version 3.11: the AI samples in their own group (they download models, so they need the internet) */
+    const ai = (PB.AI_SAMPLES || []).length ? [h('h3', { class: 'sample-group' }, TR('AI สำเร็จรูป: โมเดลภาพและ LLM จาก Hugging Face')), h('p', { class: 'muted sample-note' }, TR('ต้องต่ออินเทอร์เน็ต ครั้งแรกดาวน์โหลดโมเดล (ขนาดอยู่ใต้ชื่อโครงงาน) แล้วเบราว์เซอร์เก็บไว้ในแคช')),
+      h('div', { class: 'opt-grid sample-grid' }, PB.AI_SAMPLES.map((s) => h('button', { type: 'button', class: 'opt', 'data-ai-sample': s.id, onclick: () => { m.close(); A.loadAiSample(s); } }, h('b', {}, s.title), h('small', {}, s.sub))))] : [];
+    const m = U.modal({ title: TR('โครงงานตัวอย่าง'), body: h('div', {}, h('p', { class: 'dlg-lead' }, TR('เลือกโครงงาน แล้วแอปจะต่อบล็อกทั้งโปรแกรมและรันให้ทันที จากนั้นแก้บล็อกต่อได้ตามต้องการ')), grid, ...ai) });
+  };
+  /* an AI sample: the small image models run at once; a large download waits until ▶ รัน is pressed */
+  A.loadAiSample = (s) => {
+    A.loadProgram(s.build(), { run: !!s.autorun });
+    if (!s.autorun) { A.out.clear(); A.out.note(TR`โครงงานนี้ดาวน์โหลดโมเดลจาก Hugging Face ประมาณ ${s.mb} MB ในการรันครั้งแรก (ครั้งต่อไปเปิดจากแคชของเบราว์เซอร์) · กด ▶ รัน เมื่อพร้อม`, null); }
   };
 
   /* ---------------- the screen ---------------- */
@@ -14818,8 +15510,9 @@ ${parts.join('\n')}
   A.codeOpts = Object.assign({ comments: PB.i18n.lang }, U.store.get('pyblocks.codeOpts') || {});
   let codeDirty = true, codeCache = null;
   A.genCode = (comments) => PB.genPython(A.ws, { comments: comments ?? A.codeOpts.comments });
-  /* packages to install: PyThaiNLP only when the program uses Thai word segmentation */
-  A.pipPackages = (code) => 'pandas scikit-learn matplotlib seaborn' + (/\bpythainlp\b/.test(code) ? ' pythainlp' : '');
+  /* packages to install: PyThaiNLP only when the program uses Thai word segmentation; transformers, torch and pillow
+     (and timm for DETR) when it uses the ready-made AI blocks */
+  A.pipPackages = (code) => 'pandas scikit-learn matplotlib seaborn' + (/\bpythainlp\b/.test(code) ? ' pythainlp' : '') + (PB.ai && PB.ai.pipFor ? PB.ai.pipFor(code) : '');
   const header = (code) => TR`# สร้างด้วย ${PB.APP.name} (Python 3 · pandas · scikit-learn)\n# ติดตั้งแพ็กเกจ: pip install ${A.pipPackages(code)}\n\n`;
   A.refreshCode = (force) => {
     codeDirty = true;
@@ -14875,6 +15568,8 @@ ${parts.join('\n')}
     const fileNote = files.length ? TR`\n\nไฟล์ข้อมูลที่ต้องใช้: ${files.map((f) => '`' + f + '`').join(', ')} — วางไว้โฟลเดอร์เดียวกับโน้ตบุ๊ก (ถ้าใช้ Colab ให้อัปโหลดที่แถบ **Files** ด้านซ้ายก่อนรัน)` : '';
     const nb = [md(TR`# ${PB.APP.name}\nโน้ตบุ๊กนี้สร้างจากบล็อกใน ${PB.APP.name} ทุกเซลล์มีคำอธิบายภาษาไทยกำกับ\n\nเปิดใน Google Colab: ไปที่ **File → Upload notebook** แล้วเลือกไฟล์นี้` + fileNote)];
     if (/\bpythainlp\b/.test(res.code)) { nb.push(md(TR('## ติดตั้ง PyThaiNLP\nโปรแกรมนี้ใช้ตัดคำภาษาไทย ซึ่ง Colab/Jupyter ยังไม่มีให้ จึงติดตั้งก่อน (รันเซลล์นี้ครั้งเดียว)'))); nb.push(code('%pip install -q pythainlp')); }
+    /* version 3.11: the AI blocks use the transformers library (Colab has it; the upgrade brings the version the code was written for) */
+    if (/\bfrom transformers\b/.test(res.code)) { nb.push(md(TR('## ติดตั้ง Transformers\nโปรแกรมนี้โหลดโมเดล AI สำเร็จรูปจาก Hugging Face ด้วยไลบรารี transformers จึงติดตั้งรุ่นล่าสุดก่อน (รันเซลล์นี้ครั้งเดียว) · โมเดลถูกดาวน์โหลดตอนรันครั้งแรก · LLM ทำงานเร็วขึ้นมากเมื่อเปิด GPU ที่เมนู Runtime → Change runtime type'))); nb.push(code('%pip install -q -U transformers' + (/facebook\/detr-/.test(res.code) ? ' timm' : ''))); }
     const preText = pre.join('\n').trim();
     if (preText) { nb.push(md(TR('## นำเข้าไลบรารีและฟังก์ชันช่วย'))); nb.push(code(preText)); }
     cells.forEach((c, i) => {
@@ -14907,6 +15602,9 @@ ${parts.join('\n')}
     ];
     const used = new Set(A.ws.getAllBlocks(false).filter((b) => b.type === 'pb_read_file').map((b) => b.getFieldValue('FILE')));
     for (const n of used) { const f = PB.files.get(n); if (f && f.bytes) files.push({ name: n, data: f.bytes }); }
+    /* pictures uploaded for the AI blocks travel with the code too (load_image reads them next to it) */
+    const pics = new Set(A.ws.getAllBlocks(false).filter((b) => b.type === 'pb_ai_image').map((b) => b.getFieldValue('SRC')));
+    for (const n of pics) { const f = PB.ai && PB.ai.uploads.get(n); if (f && f.bytes) files.push({ name: n, data: f.bytes }); }
     const withReport = A.outputsCurrent();
     if (withReport) files.push({ name: slug + '_report.html', data: A.buildReport() });
     files.push({ name: 'README.txt', data: [TR`${PB.APP.name} — วิธีใช้ไฟล์ในชุดนี้`, '', TR`1) ${slug}.py      รันด้วย: python ${slug}.py`, TR`2) ${slug}.ipynb   เปิดใน Jupyter หรือ Google Colab (File > Upload notebook)`, TR`3) ${slug}.blocks.json   เปิดกลับเข้า ${PB.APP.name} ได้ (เมนู ⋯ > เปิดโครงงาน)`, TR('4) คำอธิบาย.md   คำอธิบายทุกขั้นตอนเป็นภาษาไทย'), withReport ? TR`5) ${slug}_report.html   รายงานผลลัพธ์และกราฟจากการรันล่าสุด (เปิดด้วยเบราว์เซอร์)` : TR('5) (กด ▶ รัน ก่อนดาวน์โหลด จะได้รายงานผลลัพธ์ .html มาด้วย)'), '', TR('ติดตั้งแพ็กเกจที่ต้องใช้:'), '  pip install ' + A.pipPackages(A.genCode('none').code), '', TR('ไฟล์ข้อมูลที่อัปโหลดไว้ (ถ้ามี) อยู่ในชุดนี้ด้วย ให้วางไว้โฟลเดอร์เดียวกับโค้ด'), ''].join('\n') });
@@ -15531,7 +16229,8 @@ ${parts.join('\n')}
   A.openSamples = (anchor) => U.menu(anchor, [
     { title: TR('แบบฝึกหัด: ต่อบล็อกตามโจทย์'), sub: TR`${PB.EXERCISES.length} ข้อ ตรวจคำตอบอัตโนมัติ`, run: () => A.openExercises() },
     { title: TR('ตัวช่วยทำความสะอาดข้อมูล'), sub: TR('หาค่าว่าง แถวซ้ำ ค่าผิดปกติ แล้วปรับสเกลให้'), run: () => A.openWizard({ task: 'clean' }) }, '-',
-    { label: TR('โครงงานตัวอย่าง') }, ...PB.SAMPLES.map((s) => ({ title: s.title, sub: s.sub, run: () => A.loadProgram(s.build(), { run: true }) }))]);
+    { label: TR('โครงงานตัวอย่าง') }, ...PB.SAMPLES.map((s) => ({ title: s.title, sub: s.sub, run: () => A.loadProgram(s.build(), { run: true }) })),
+    { label: TR('AI สำเร็จรูป (โหลดโมเดลจากอินเทอร์เน็ต)') }, ...(PB.AI_SAMPLES || []).map((s) => ({ title: s.title, sub: s.sub, run: () => A.loadAiSample(s) }))]);
   A.openMore = (anchor) => U.menu(anchor, [
     { title: TR('English · เปลี่ยนเป็นภาษาอังกฤษ'), sub: TR('ทั้งแอปเป็นภาษาอังกฤษ บล็อกและไฟล์ที่อัปโหลดยังอยู่ครบ'), run: () => PB.i18n.switchTo(PB.i18n.other()) },
     { title: TR('แบบฝึกหัด'), sub: TR`ต่อบล็อกตามโจทย์ ${PB.EXERCISES.length} ข้อ`, run: () => A.openExercises() },

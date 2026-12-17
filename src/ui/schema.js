@@ -142,12 +142,14 @@
     procedures_callreturn: () => UNKNOWN,
     logic_ternary: () => UNKNOWN,
   };
-  const OTHER_CATS = new Set(['cls', 'reg', 'clu', 'other', 'metric', 'viz', 'pybasic', 'train', 'prep', 'data', 'clean']);
+  const OTHER_CATS = new Set(['cls', 'reg', 'clu', 'other', 'metric', 'viz', 'pybasic', 'train', 'prep', 'data', 'clean', 'ai']);
   function evalValue(b, env) {
     if (!b || !b.isEnabled()) return UNKNOWN;
     const fn = VALUE[b.type];
     if (fn) { try { return fn(b, env) || UNKNOWN; } catch (e) { return UNKNOWN; } }
     const spec = BK.defs[b.type];
+    /* a block that always makes a table with the same columns says so in its definition (cols: [[name, dtype], …]) */
+    if (spec && spec.cols) return table(spec.cols.map(([name, hint]) => ({ name, hint })), spec.th || '');
     if (spec && OTHER_CATS.has(spec.cat)) return OTHER;
     return b.type.startsWith('pb_') ? UNKNOWN : OTHER;        /* lists, numbers, text … are not tables */
   }

@@ -1,6 +1,6 @@
 # ThaiPyBlocks
 
-**รุ่นเผยแพร่ 1.2 · v1.2.1** (แอปเวอร์ชัน 3.10.1) · ภาษาไทย / English
+**รุ่นเผยแพร่ 1.3 · v1.3.0** (แอปเวอร์ชัน 3.11) · ภาษาไทย / English
 
 ![ThaiPyBlocks: ต่อบล็อกทางซ้าย ผลลัพธ์แบบ Jupyter ทางขวา](docs/screenshot.png)
 
@@ -11,6 +11,8 @@
 *ThaiPyBlocks is a block-based Python (pandas / scikit-learn) learning studio in Thai and English. Every block is real Python,
 programs run in the browser with no install and no server, and the app exports .py / .ipynb / HTML / PDF.
 Time series get trend lines, moving averages, seasonal decomposition and trend + season forecasts, checked against a naive baseline or with TimeSeriesSplit.
+Ready-made AI blocks load pretrained image models and small LLMs from Hugging Face with `pipeline()`: classify a picture, find the objects in it,
+sort it into labels of your own, or ask an LLM — in the browser with Transformers.js, and as real `transformers` code for Colab.
 It opens on a blank start screen: a new program, your own data, a sample project or an exercise, or carry on with the work saved in the browser.
 The whole app is one static page, served as-is by GitHub Pages or Vercel. This repository also holds the test suites and two classroom worksheets.*
 
@@ -30,14 +32,20 @@ The whole app is one static page, served as-is by GitHub Pages or Vercel. This r
 - **อนุกรมเวลาและพยากรณ์แนวโน้ม** (ใหม่ในแอปเวอร์ชัน 3.10) เส้นแนวโน้มด้วย LinearRegression · ค่าเฉลี่ยเคลื่อนที่และ ewm · แยกแนวโน้มและฤดูกาล (decompose
   แบบ additive / multiplicative เท่ากับ statsmodels) · พยากรณ์จากลำดับเวลา + เดือน / ไตรมาส / วันในสัปดาห์ เทียบกับค่าพยากรณ์แบบง่าย (seasonal naive)
   แล้วทายช่วงถัดไปด้วย make_future + reindex · ตรวจไขว้ตามเวลาด้วย TimeSeriesSplit · ไฟล์ที่อัปโหลดตั้งความถี่และฤดูกาลให้จากระยะห่างของวันที่
-- **บล็อก 127 ชนิด + บล็อก Python มาตรฐาน** ใน 35 หมวด ทุกบล็อกแสดงคำสั่ง Python บนตัวบล็อก · เลือกตาราง คอลัมน์ และค่าในคอลัมน์จากข้อมูลได้โดยไม่ต้องพิมพ์
+- **AI สำเร็จรูป: โมเดลภาพและ LLM** (ใหม่ในแอปเวอร์ชัน 3.11) หมวดบล็อกที่โหลดโมเดลที่ฝึกมาแล้วจาก Hugging Face ด้วย `pipeline()` ของไลบรารี transformers:
+  **จำแนกภาพ** (MobileNetV2 · ViT) ได้ตาราง label + score · **หาวัตถุในภาพ** (YOLOS-tiny · DETR) พร้อมวาดกรอบทับรูป ·
+  **จำแนกตามหมวดที่ตั้งเอง** (CLIP แบบ zero-shot ไม่ต้องฝึกโมเดล) · **ถาม LLM** (SmolLM2-135M · Qwen2.5-0.5B และ Qwen3-0.6B ที่ตอบภาษาไทยได้) ·
+  เปิดรูปตัวอย่าง รูปที่อัปโหลด หรือลิงก์รูปด้วย `load_image()` · ในเบราว์เซอร์รันด้วย [Transformers.js](https://huggingface.co/docs/transformers.js)
+  (โมเดลเดียวกันในรูปแบบ ONNX · LLM ใช้การ์ดจอผ่าน WebGPU เมื่อเบราว์เซอร์รองรับ) ดาวน์โหลดโมเดลครั้งแรกครั้งเดียวแล้วเก็บในแคชของเบราว์เซอร์ ·
+  โค้ด Python ที่ส่งออกรันใน Colab ได้ทันที · ผลของโมเดลเป็นตาราง pandas จึงต่อกับบล็อกกรอง นับ และกราฟเดิมได้ เช่น ส่งชื่อสิ่งที่เห็นในรูปไปถาม LLM ต่อ
+- **บล็อก 135 ชนิด + บล็อก Python มาตรฐาน** ใน 38 หมวด ทุกบล็อกแสดงคำสั่ง Python บนตัวบล็อก · เลือกตาราง คอลัมน์ และค่าในคอลัมน์จากข้อมูลได้โดยไม่ต้องพิมพ์
 - **ข้อความภาษาไทย** ตัดคำแบบ PyThaiNLP (newmm, longest, mm, พยางค์, TCC) ตัดคำหยุด นับคำ TF-IDF จำแนกและจัดกลุ่มข้อความ
 - **รันแบบโน้ตบุ๊ก Jupyter** ตาราง ค่าตัววัด และกราฟเรียงลงมา · รันทีละขั้นพร้อมไฮไลต์บล็อก · ข้อผิดพลาดเป็นภาษาไทยพร้อมวิธีแก้ · แท็บตัวแปร
 - **แปลและส่งออก** โค้ด Python (คอมเมนต์ไทย/อังกฤษ) · คำอธิบายทีละขั้น · ผังงาน · ชุดโค้ด .zip (.py + .ipynb สำหรับ Colab + รายงาน) ·
   รายงาน HTML ไฟล์เดียว · PDF ขนาด A4 (ค้นหาและคัดลอกข้อความไทยได้) · ไฟล์โครงงาน .json · ตาราง CSV
 - **ข้อมูล** ชุดตัวอย่างในตัว 10 ชุด (iris, penguins, titanic, tips, mpg, flights, รีวิวภาษาไทย, digits, สมาชิกร้านกาแฟ, คำสั่งซื้อออนไลน์)
   และอัปโหลดไฟล์ CSV / TSV / Excel / JSON ภาษาไทย UTF-8 หรือ TIS-620 ได้ — ไฟล์อยู่ในเบราว์เซอร์ของผู้ใช้เท่านั้น ไม่ถูกส่งไปที่ใด
-- **ใช้สอนในห้องเรียน** โครงงานตัวอย่าง 13 โครงงาน · แบบฝึกหัด 28 ข้อ 4 ระดับ (ระดับ 4: อนุกรมเวลาและการพยากรณ์แนวโน้ม) ตรวจคำตอบอัตโนมัติ มีคำใบ้และเฉลย · ใบงานพิมพ์แจก 2 ชุด (หัวข้อถัดไป)
+- **ใช้สอนในห้องเรียน** โครงงานตัวอย่าง 13 โครงงาน และตัวอย่าง AI สำเร็จรูปอีก 4 โครงงาน · แบบฝึกหัด 28 ข้อ 4 ระดับ (ระดับ 4: อนุกรมเวลาและการพยากรณ์แนวโน้ม) ตรวจคำตอบอัตโนมัติ มีคำใบ้และเฉลย · ใบงานพิมพ์แจก 2 ชุด (หัวข้อถัดไป)
 - **สองภาษา** ปุ่ม EN / ไทย มุมขวาบน หรือส่งลิงก์ที่ลงท้ายด้วย `#lang=en` · ใช้ได้ทั้งคอมพิวเตอร์ แท็บเล็ต และมือถือ
 
 ---
@@ -142,9 +150,12 @@ Vercel จึงไม่ตรวจว่าเป็นโปรเจกต�
 - เบราว์เซอร์รุ่นใหม่: Chrome, Edge, Firefox หรือ Safari บนคอมพิวเตอร์ แท็บเล็ต หรือมือถือ
 - อินเทอร์เน็ตตอนเปิดหน้า แอปโหลด Blockly 13.3.0 จาก `cdn.jsdelivr.net` · ตัวอ่าน Excel (SheetJS 0.18.5) จาก `cdnjs.cloudflare.com`
   เมื่ออัปโหลดไฟล์ .xlsx · ฟอนต์จาก Google Fonts (ถ้าโหลดไม่ได้จะใช้ฟอนต์ของเครื่องแทน)
+- บล็อก **AI สำเร็จรูป** โหลด Transformers.js 4.3.2 (และ ONNX Runtime Web) จาก `cdn.jsdelivr.net` เมื่อรันบล็อก AI ครั้งแรก และดาวน์โหลดโมเดลจาก
+  `huggingface.co` (ขนาดอยู่ในเมนูโมเดล: โมเดลภาพ 4–154 MB · LLM ประมาณ 120–620 MB) ครั้งต่อไปเปิดจากแคชของเบราว์เซอร์ ·
+  LLM ทำงานเร็วที่สุดบน Chrome / Edge ที่มี WebGPU (ไม่มีก็รันบน CPU ได้แต่ช้ากว่า) · ถ้าเครือข่ายปิด `huggingface.co` บล็อกกลุ่มนี้จะแจ้งให้ตรวจการเชื่อมต่อ
   ถ้าเครือข่ายของสถานศึกษาปิดกั้น `cdn.jsdelivr.net` แอปจะเปิดไม่ขึ้น ให้ขอผู้ดูแลเครือข่ายเปิดโดเมนนี้
 - ไม่ต้องติดตั้ง Python และไม่ต้องมีเซิร์ฟเวอร์ · โค้ดที่ส่งออกรันใน Google Colab, Jupyter หรือ VS Code
-  ด้วย `pip install pandas scikit-learn matplotlib seaborn` (และ `pythainlp` เมื่อโปรแกรมตัดคำไทย)
+  ด้วย `pip install pandas scikit-learn matplotlib seaborn` (และ `pythainlp` เมื่อโปรแกรมตัดคำไทย · `transformers torch pillow` เมื่อใช้บล็อก AI สำเร็จรูป)
 
 ---
 
@@ -174,7 +185,7 @@ sh test/run_all.sh
 
 | ชุดทดสอบ (`test/`) | ตรวจอะไร | ผลก่อนเผยแพร่ |
 | --- | --- | --- |
-| `i18n_tool.py check` | ข้อความไทยทุกข้อความบนหน้าจอผ่าน `TR()` และมีคำแปลภาษาอังกฤษ | 1,909 ข้อความ · ขาด 0 |
+| `i18n_tool.py check` | ข้อความไทยทุกข้อความบนหน้าจอผ่าน `TR()` และมีคำแปลภาษาอังกฤษ | 2,029 ข้อความ · ขาด 0 |
 | `ui_smoke.py` | โครงงานตัวอย่างทุกโครงงานรันในเบราว์เซอร์ | 13/13 |
 | `py_check.py` | โค้ด Python ที่แอปสร้างจากโครงงานตัวอย่างรันใน CPython ได้ค่าตัววัดเท่ากับในแอป | 13/13 |
 | `upload_test.py` | อ่านไฟล์ใน `test/files` (CSV, ตัวคั่น `;`, TIS-620, Excel, ข้อความ, อนุกรมเวลา, ภาพ) แล้วรันโปรแกรมจากไฟล์ เทียบกับ Python | 23/23 |
@@ -189,6 +200,7 @@ sh test/run_all.sh
 | `lang_test.py` | หน้าจอภาษาอังกฤษไม่มีภาษาไทยหลงเหลือ (ยกเว้นข้อมูล) และสลับภาษาได้ | 42/42 |
 | `v38_test.py` | ความสามารถของเวอร์ชัน 3.8: SelectKBest ชื่อสะกดคล้ายกัน วันที่หลายรูปแบบ ตัวตัดคำไทย ตัวเลือกค่า | 21/21 |
 | `trend_test.py` | ความสามารถของเวอร์ชัน 3.10: บล็อกอนุกรมเวลาทุกตัวและตัวช่วยเลือกโมเดล 16 แบบ (flights และไฟล์รายเดือน/รายไตรมาส/รายวัน) พิมพ์ผลตรงกับ CPython · ข้อผิดพลาดตรงกับ Python · rolling / ewm / decompose / make_future / seasonal_naive / TimeSeriesSplit เทียบ pandas, scikit-learn และ statsmodels บนข้อมูลสุ่มกว่า 1,000 ชุด · ตัวช่วยผ่านการคลิก · กราฟแยกส่วนประกอบ · แบบฝึกหัดระดับ 4 · ภาษาอังกฤษ | 43/43 |
+| `ai_test.py` | ความสามารถของเวอร์ชัน 3.11 (AI สำเร็จรูป) โดยไม่ดาวน์โหลดโมเดล: Transformers.js ตัวแทนในเบราว์เซอร์ และแพ็กเกจ `transformers` ตัวแทนใน CPython ให้คำตอบชุดเดียวกัน · ตัวอย่าง AI ทั้ง 4 โครงงานและโปรแกรมที่ใช้ทุกบล็อกพิมพ์ผลตรงกับ CPython ทุกบรรทัด · โหลดโมเดลครั้งเดียวต่อหน้า · ปุ่มหยุดระหว่างรอโมเดล · LLM ไม่เกิน 2 ตัวในหน่วยความจำ · WebGPU → WebAssembly · ข้อผิดพลาดภาษาไทย · ตัวเลือกรูป · ไฟล์ .zip / โน้ตบุ๊ก / รายงาน HTML · ภาษาอังกฤษ | 75/75 |
 | `thai_check.py` | ตัดคำไทย 5 แบบ เทียบกับ PyThaiNLP 5.3.8 | 3,232 ข้อความ × 5 แบบ · ต่าง 0 |
 | `engine_cases.js` + `sk_ref.py` | โมเดลและตัววัดผลเทียบกับ scikit-learn ทีละค่า | 21 ชุด · ต่าง 2 ค่าที่ทราบอยู่แล้ว ¹ |
 | `search_cases.js` + `search_ref.py` | GridSearchCV และ cross-validation เทียบกับ scikit-learn | 11 ชุด · ต่าง 0 |
@@ -216,7 +228,7 @@ python3 build.py      # เขียน index.html ใหม่ (และ dist/
 | `build.py` | รวม `src/` เป็น `index.html` |
 | `src/index.html`, `src/ui/styles.css` | โครงหน้า ธีมสว่าง/มืด และ layout คอมพิวเตอร์/มือถือ |
 | `src/engine/` | เครื่องคำนวณ JavaScript ที่ให้ผลเหมือน pandas / scikit-learn / NumPy (รวมอนุกรมเวลา `timeseries.js`) และตัดคำไทยแบบ PyThaiNLP |
-| `src/blocks/` | บล็อกทั้งหมด ตัวรันบล็อก ตัวสร้างโค้ด Python และคำอธิบายทีละขั้น |
+| `src/blocks/` | บล็อกทั้งหมด ตัวรันบล็อก ตัวสร้างโค้ด Python และคำอธิบายทีละขั้น (`b_ai.js`: AI สำเร็จรูป ที่รันด้วย Transformers.js) |
 | `src/ui/` | หน้าจอ: หน้าเริ่มต้น ตัวช่วยเลือกโมเดลและทำความสะอาดข้อมูล แบบฝึกหัด รายงาน PDF การเลือกคอลัมน์ ภาษา |
 | `src/data.js`, `src/thai_dict.js` | ชุดข้อมูลตัวอย่าง และพจนานุกรม/คำหยุด/พยางค์ภาษาไทย (ไฟล์ที่สร้างอัตโนมัติ) |
 | `src/i18n_en.js` | คำแปลภาษาอังกฤษของทุกข้อความบนหน้าจอ |
@@ -233,7 +245,12 @@ python3 build.py      # เขียน index.html ใหม่ (และ dist/
 
 - **แท็บ "แปลคำสั่ง" → "ภาษาอื่น"** (ให้ Claude แปลโปรแกรมเป็น R, JavaScript, Julia, SQL ฯลฯ) ใช้ได้เฉพาะเมื่อเปิดแอปภายใน Claude
   บนหน้าเว็บนี้แอปจะแจ้งไว้ ส่วนมุมมอง "ทีละขั้น" และ "ผังงาน" ใช้ได้ตามปกติ
-- คำนวณในเบราว์เซอร์ จึงเหมาะกับข้อมูลหลักพันถึงหลักหมื่นแถว (GridSearchCV กับข้อมูลภาพใช้เวลาหลายวินาที) · ไม่มี deep learning (ใช้ MLPClassifier / MLPRegressor แทน)
+- คำนวณในเบราว์เซอร์ จึงเหมาะกับข้อมูลหลักพันถึงหลักหมื่นแถว (GridSearchCV กับข้อมูลภาพใช้เวลาหลายวินาที) · ฝึก deep learning เองไม่ได้
+  (ใช้ MLPClassifier / MLPRegressor แทน) แต่ใช้โมเดลที่ฝึกมาแล้วได้ในหมวด AI สำเร็จรูป
+- **AI สำเร็จรูป** ต้องต่ออินเทอร์เน็ตในการรันครั้งแรกของแต่ละโมเดล · LLM ขนาดเล็กตอบผิดหรือแต่งเรื่องได้ ควรให้นักเรียนตรวจคำตอบเสมอ ·
+  ในเบราว์เซอร์ใช้น้ำหนักโมเดลแบบ 8 บิต (หรือ 4 บิตบน WebGPU) คะแนน score และคำตอบของ LLM จึงอาจต่างจาก Python ที่ใช้น้ำหนักเต็มเล็กน้อย ·
+  รูปจากลิงก์ของเว็บอื่นเปิดได้เฉพาะเว็บที่อนุญาต (CORS) ถ้าเปิดไม่ได้ให้ดาวน์โหลดรูปแล้วอัปโหลดแทน ·
+  ถ้า LLM ตอบเป็นตัวอักษรแปลก ๆ บนการ์ดจอบางรุ่น ให้เปิดแอปด้วยลิงก์ที่ลงท้ายด้วย `#ai=cpu` เพื่อรัน LLM บน CPU แทน
 - ไฟล์ที่อัปโหลดอยู่ในเบราว์เซอร์ของผู้ใช้เท่านั้น ต้องอัปโหลดใหม่เมื่อเปิดหน้าใหม่ · บล็อก ชื่อคอลัมน์ และความคืบหน้าแบบฝึกหัดถูกจำไว้ในเบราว์เซอร์ของเครื่องนั้น
   (เปิดแอปครั้งใหม่จะเริ่มที่หน้าเริ่มต้น กด "ทำต่อจากครั้งก่อน" เพื่อเปิดงานล่าสุด) · สิ่งที่จำไว้แยกตามเว็บที่เปิด งานที่ทำบน GitHub Pages
   จะไม่ตามไปที่ลิงก์ Vercel และกลับกัน จึงควรให้นักศึกษาใช้ลิงก์เดียวตลอด
@@ -243,6 +260,8 @@ python3 build.py      # เขียน index.html ใหม่ (และ dist/
 ## เครดิตและสัญญาอนุญาต
 
 - [Blockly](https://github.com/google/blockly) 13.3.0 และ [SheetJS](https://sheetjs.com) 0.18.5 (Apache-2.0) โหลดจาก CDN ตอนเปิดหน้า ·
+  [Transformers.js](https://github.com/huggingface/transformers.js) 4.3.2 (Apache-2.0) และ ONNX Runtime Web (MIT) โหลดจาก CDN เมื่อรันบล็อก AI ·
+  โมเดล AI ดาวน์โหลดจาก Hugging Face โดยตรง แต่ละโมเดลอยู่ภายใต้สัญญาอนุญาตในหน้าโมเดลของตัวเอง · รูปตัวอย่างจากชุด Xenova/transformers.js-docs ·
   ฟอนต์ IBM Plex Sans Thai, IBM Plex Mono และ Chakra Petch (SIL Open Font License) จาก Google Fonts
 - ตัวตัดคำไทยพอร์ตจาก [PyThaiNLP](https://github.com/PyThaiNLP/pythainlp) 5.3.8 (Apache-2.0) · บางส่วนของเครื่องคำนวณพอร์ตหรือทำตามขั้นตอนของ
   scikit-learn, LIBSVM, NumPy, pandas และ difflib ของ Python · รายละเอียดและข้อความสัญญาอนุญาตอยู่ใน [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
