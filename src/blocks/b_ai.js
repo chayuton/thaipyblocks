@@ -323,7 +323,7 @@
       if (fresh) I.out.note(TR`โหลดโมเดล ${m.id} แล้ว · ในเบราว์เซอร์ใช้ ${m.web} (ONNX) บน ${p.device === 'webgpu' ? TR('การ์ดจอ (WebGPU)') : 'CPU (WebAssembly)'} · ${((performance.now() - t0) / 1000).toFixed(1)} วินาที · ครั้งต่อไปเปิดจากแคชของเบราว์เซอร์`, b);
       return p;
     },
-    ex: (b, X) => { const m = modelOf(X.f(b, 'MODEL')), t = TASKS[m.task]; return T(X, `โมเดล AI สำเร็จรูป ${m.name} สำหรับงาน${t.th} จาก Hugging Face (ดาวน์โหลดครั้งแรก ${sizeText(m)})`, `the ready-made ${m.name} model for ${t.en} from Hugging Face (about ${m.mb} MB to download the first time)`); },
+    ex: (b, X) => { const m = modelOf(X.f(b, 'MODEL')), t = TASKS[m.task]; return T(X, `โมเดล AI สำเร็จรูป ${m.name} สำหรับงาน${/^[A-Za-z]/.test(t.th) ? ' ' : ''}${t.th} จาก Hugging Face (ดาวน์โหลดครั้งแรก ${sizeText(m)})`, `the ready-made ${m.name} model for ${t.en} from Hugging Face (about ${m.mb} MB to download the first time)`); },
   });
   def('pb_ai_image', {
     cat: 'ai', out: true, th: TR('รูปภาพ'), py: 'load_image({SRC})', f: { SRC: { t: 'field', json: { type: 'field_pbimage', text: IMAGES[0].url } } },
